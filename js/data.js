@@ -235,21 +235,25 @@ window.EL_ARCO_DATA = {
       eyebrow: "Echo Object · 2018 → 2026",
       title: "From Prison Phone to Neumann Mic",
       note: "In 2018 he recorded verses over a collect phone line. Today his voice cuts straight through a vintage tube condenser in a private sanctuary.",
-      hit: { x: 0.42, y: 0.40, w: 0.15, h: 0.42 }
+      hit: { x: 0.42, y: 0.40, w: 0.15, h: 0.42 },
+      beacon: [0.495, 0.50]
     },
     {
       id: "echo-plaque",
       eyebrow: "Echo Object · Crate CD → No. 1 Wall",
       title: "#1 Top Latin Albums — RHLM II",
       note: "Vaulted to No. 1 on Billboard Top Latin Albums on December 12, 2026 with 18 songs on Hot Latin Songs — his fifth chart-topper and first in five years.",
-      hit: { x: 0.10, y: 0.04, w: 0.31, h: 0.62 }
+      hit: { x: 0.10, y: 0.04, w: 0.31, h: 0.62 },
+      beacon: [0.255, 0.615],
+      labelBelow: true
     },
     {
       id: "echo-anuel",
       eyebrow: "El Estudio · Live Session",
       title: "Anuel AA at the Console",
       note: "Released on his 34th birthday, Real Hasta La Muerte II proves the craftsman is still hungry, still recording late into the night.",
-      hit: { x: 0.54, y: 0.05, w: 0.38, h: 0.85 }
+      hit: { x: 0.54, y: 0.05, w: 0.38, h: 0.85 },
+      beacon: [0.875, 0.66]
     }
   ]
 };

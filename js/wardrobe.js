@@ -316,9 +316,12 @@
       if (g.carry > 0) g.carry = Math.max(0, g.carry - dt * 1.9);
     });
 
-    // Neighbor separation so sliding one garment smoothly parts its neighbors
+    // Neighbor separation so sliding one garment smoothly parts its neighbors.
+    // Only while a piece is held: once released, every garment springs to its
+    // committed slot (the carried piece is lifted), so a rearranged piece can
+    // pass its neighbours instead of jamming against them short of its hook.
     const order = this.items.map((g, i) => ({ g, i })).sort((a, b) => a.g.slot - b.g.slot);
-    for (let i = 0; i < order.length - 1; i++) {
+    for (let i = 0; this.sliding != null && i < order.length - 1; i++) {
       const left = order[i];
       const right = order[i + 1];
       if (left.g.inspect > 0.35 || right.g.inspect > 0.35) continue;
@@ -583,10 +586,18 @@
   };
 
   AnuelWardrobe.prototype.nudgeAll = function (deltaSlot) {
-    // Effortless trackpad/wheel browse wave across the whole rail
+    // Desktop trackpad/wheel (and empty-rail drag): glide the whole rail as one
+    // piece and keep it where it lands, clamped so the end garments stay on the rail.
+    if (!this.items.length || !deltaSlot) return;
+    let d = deltaSlot;
+    const targets = this.items.map((g) => g.slotTarget);
+    const lo = Math.min.apply(null, targets);
+    const hi = Math.max.apply(null, targets);
+    if (lo + d < 0.04) d = Math.min(0, 0.04 - lo);
+    if (hi + d > 0.96) d = Math.max(0, 0.96 - hi);
     this.items.forEach((g) => {
-      g.slotVel += deltaSlot * 5.2;
-      g.slot = Math.max(0.04, Math.min(0.96, g.slot + deltaSlot * 0.35));
+      g.slotTarget += d;
+      g.slotVel += d * 1.6;
     });
   };
 

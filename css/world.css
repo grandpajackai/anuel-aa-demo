@@ -246,10 +246,7 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
   transition: opacity 0.25s ease, transform 0.25s ease;
   pointer-events: none;
 }
-.hotspot:hover .spot-label {
-  opacity: 1;
-  transform: translateX(-50%) translateY(-2px);
-}
+/* base hover reveal removed: label shows only on fine-pointer hover (see polish rules) */
 
 /* Unboxed lower-left editorial caption (Section 5 standard: NO background, NO border, NO radius, NO blur box) */
 #caption {
@@ -720,4 +717,87 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
     line-height: 1.35;
   }
   #end-card-ui { padding: 0 7vw; }
+}
+
+/* Polish: minimal hotspots — small glowing dot, label only on hover / keyboard focus */
+.hotspot .beacon {
+  width: 7px;
+  height: 7px;
+  box-shadow: 0 0 0 3px rgba(221, 192, 145, 0.18), 0 0 12px rgba(221, 192, 145, 0.8);
+  animation: beaconBreath 3.2s ease-in-out infinite;
+}
+.hotspot.is-blue .beacon {
+  box-shadow: 0 0 0 3px rgba(94, 160, 245, 0.22), 0 0 12px rgba(94, 160, 245, 0.85);
+}
+.hotspot .beacon::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+@keyframes beaconBreath {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hotspot .beacon { animation: none; }
+}
+.hotspot .spot-label {
+  opacity: 0;
+  transform: translateX(-50%) translateY(3px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.hotspot .spot-label.is-above {
+  top: auto;
+  bottom: calc(50% + 14px);
+  transform: translateX(-50%) translateY(-3px);
+}
+/* label anchor follows an offset beacon */
+@media (hover: hover) and (pointer: fine) {
+  .hotspot:hover .spot-label { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+.hotspot:focus-visible .spot-label { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Mobile tap targets: quiet chrome links get a >= 40px hit area */
+@media (max-width: 760px) {
+  .quiet-link { padding: 12px 4px; min-height: 40px; }
+  .chrome-top-left, .chrome-top-right { top: max(8px, env(safe-area-inset-top, 0px)); }
+  #caption .links button { padding: 9px 0; min-height: 38px; }
+  .cold-open-skip { padding: 10px 4px; }
+  .play-rhlm-btn { letter-spacing: 0.14em; padding: 14px 16px; font-size: 11.5px; white-space: nowrap; }
+  #end-card-ui .end-actions { gap: 14px; }
+}
+
+/* Touch devices keep a sticky :hover after a tap; labels stay hidden there */
+@media (hover: none), (pointer: coarse) {
+  .hotspot:hover .spot-label,
+  .hotspot:hover .spot-label.is-above { opacity: 0; }
+  .hotspot:focus-visible .spot-label { opacity: 1; }
+}
+
+/* Beacons stay legible on warm gold plates: faint dark rim under the glow */
+.hotspot .beacon {
+  box-shadow: 0 0 0 1px rgba(12, 8, 4, 0.45), 0 0 0 4px rgba(221, 192, 145, 0.26), 0 0 14px rgba(255, 214, 150, 0.95);
+}
+.hotspot.is-blue .beacon {
+  box-shadow: 0 0 0 1px rgba(4, 8, 16, 0.45), 0 0 0 4px rgba(94, 160, 245, 0.28), 0 0 14px rgba(140, 196, 255, 0.95);
+}
+
+/* Right-edge hotspot: keep the hover label inside the viewport */
+.hotspot .spot-label.is-end {
+  transform: translateX(-100%) translateY(3px);
+  margin-left: 10px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hotspot:hover .spot-label.is-end { transform: translateX(-100%) translateY(0); }
+}
+.hotspot:focus-visible .spot-label.is-end { transform: translateX(-100%) translateY(0); }
+
+/* Courtyard has five room links; keep them on one line on desktop */
+@media (min-width: 761px) {
+  #caption { max-width: min(88vw, 760px); }
 }

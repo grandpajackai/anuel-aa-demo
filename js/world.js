@@ -282,10 +282,30 @@
       const b = document.createElement("span");
       b.className = "beacon";
       btn.appendChild(b);
-      const l = document.createElement("span");
-      l.className = "spot-label";
-      l.textContent = cfg.label;
-      btn.appendChild(l);
+      if (cfg.bx != null) {
+        const lx = ((cfg.bx - cfg.x) / cfg.w) * 100;
+        const ly = ((cfg.by - cfg.y) / cfg.h) * 100;
+        b.style.left = lx.toFixed(2) + "%";
+        b.style.top = ly.toFixed(2) + "%";
+      }
+      if (!cfg.signed) {
+        // Rooms whose doorways carry their own lit signage pass signed:true —
+        // the dot alone marks them, no label repeating the sign.
+        const l = document.createElement("span");
+        l.className = "spot-label";
+        l.textContent = cfg.label;
+        btn.appendChild(l);
+        if (cfg.labelAbove) l.classList.add("is-above");
+        if (cfg.labelAlign === "end") l.classList.add("is-end");
+        if (cfg.bx != null) {
+          l.style.left = (((cfg.bx - cfg.x) / cfg.w) * 100).toFixed(2) + "%";
+          const ly = ((cfg.by - cfg.y) / cfg.h) * 100;
+          if (cfg.labelAbove) l.style.bottom = "calc(" + (100 - ly).toFixed(2) + "% + 14px)";
+          else l.style.top = "calc(" + ly.toFixed(2) + "% + 14px)";
+        }
+      } else {
+        btn.classList.add("is-signed");
+      }
     }
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -402,11 +422,13 @@
         x: 0.04, y: 0.14, w: 0.27, h: 0.64,
         label: "La Tienda de Discos",
         blue: true,
+        signed: true,
         onClick: () => go("la-tienda")
       });
       addHotspot({
         x: 0.56, y: 0.22, w: 0.19, h: 0.44,
         label: "Cross El Arco → 2026",
+        by: 0.40, bx: 0.655,
         onClick: () => go("arch-cross")
       });
 
@@ -444,12 +466,7 @@
       });
       state.crate = crate;
 
-      setCaption({
-        era1: true,
-        eyebrow: "Era I · La Tienda de Discos · 2018",
-        title: "Release Day Crate",
-        note: "Pull a record up from the crate to hold the catalog in your hands, or swipe sideways to browse from 2018 through Real Hasta La Muerte II."
-      });
+      setCrateDefaultCaption();
       showHint("la-tienda", "Tap or pull up a record · Swipe sideways to browse crate");
       return;
     }
@@ -505,11 +522,11 @@
       swapVideo("assets/video/era2-courtyard-loop.mp4", { loop: true, poster: plate.src });
       playTrack(DATA.audio.era2Primary.url, { volume: 0.42 });
 
-      addHotspot({ x: 0.02, y: 0.16, w: 0.23, h: 0.58, label: "La Boutique RHLM", onClick: () => go("la-boutique") });
-      addHotspot({ x: 0.33, y: 0.22, w: 0.16, h: 0.48, label: "El Estudio", onClick: () => go("el-estudio") });
-      addHotspot({ x: 0.54, y: 0.27, w: 0.17, h: 0.42, label: "La Mesa de los Reales", onClick: () => go("la-mesa") });
-      addHotspot({ x: 0.74, y: 0.32, w: 0.11, h: 0.30, label: "El Mural", onClick: () => go("el-mural") });
-      addHotspot({ x: 0.69, y: 0.56, w: 0.27, h: 0.24, label: "White Bugatti · Finale", onClick: () => go("finale") });
+      addHotspot({ x: 0.02, y: 0.16, w: 0.23, h: 0.58, label: "La Boutique RHLM", signed: true, onClick: () => go("la-boutique") });
+      addHotspot({ x: 0.33, y: 0.22, w: 0.16, h: 0.48, label: "El Estudio", signed: true, onClick: () => go("el-estudio") });
+      addHotspot({ x: 0.54, y: 0.27, w: 0.17, h: 0.42, label: "La Mesa de los Reales", signed: true, onClick: () => go("la-mesa") });
+      addHotspot({ x: 0.74, y: 0.32, w: 0.11, h: 0.30, label: "El Mural", signed: true, onClick: () => go("el-mural") });
+      addHotspot({ x: 0.69, y: 0.56, w: 0.27, h: 0.24, label: "White Bugatti · Finale", bx: 0.905, by: 0.60, labelAlign: "end", onClick: () => go("finale") });
 
       setCaption({
         eyebrow: "Era II · Real Hasta La Muerte II · 2026",
@@ -518,6 +535,8 @@
         links: [
           { label: "La Boutique RHLM", onClick: () => go("la-boutique") },
           { label: "El Estudio", onClick: () => go("el-estudio") },
+          { label: "La Mesa de los Reales", onClick: () => go("la-mesa") },
+          { label: "El Mural", onClick: () => go("el-mural") },
           { label: "Finale · Bugatti", onClick: () => go("finale") }
         ]
       });
@@ -562,6 +581,9 @@
         addHotspot({
           x: echo.hit.x, y: echo.hit.y, w: echo.hit.w, h: echo.hit.h,
           label: echo.title,
+          bx: echo.beacon ? echo.beacon[0] : undefined,
+          by: echo.beacon ? echo.beacon[1] : undefined,
+          labelAbove: !echo.labelBelow,
           onClick: () => {
             setCaption({ eyebrow: echo.eyebrow, title: echo.title, note: echo.note });
           }
@@ -603,7 +625,7 @@
       setCaption({
         eyebrow: "Era II · La Mesa de los Reales",
         title: "The Inner Circle",
-        note: "Four stations in living motion — turntables, keys, masters, and brotherhood. Tap any station to center them. Confirmed artist names swap in cleanly via js/crew-config.js."
+        note: "Four stations in living motion — turntables, keys, masters, and brotherhood. Tap anyone to step closer."
       });
       showHint("la-mesa", "Tap any person at their station to center and inspect");
       return;
@@ -739,7 +761,9 @@
   let drag = null;
 
   stage.addEventListener("pointerdown", (e) => {
-    if (e.target.closest("button, a, #collection-drawer, #room-dialog, #cold-open-ui, #end-card-ui")) return;
+    const onHotspot = !!e.target.closest(".hotspot");
+    if (!onHotspot && e.target.closest("button, a, #collection-drawer, #room-dialog, #cold-open-ui, #end-card-ui")) return;
+    if (onHotspot && !(state.maxPanX > 4)) return;
     const rect = frame.getBoundingClientRect();
     const px = e.clientX - rect.left;
     const py = e.clientY - rect.top;
@@ -755,7 +779,8 @@
       mode: null,
       hitGarment: -1,
       hitCrateSlot: -1,
-      isTouch: e.pointerType === "touch"
+      isTouch: e.pointerType === "touch",
+      onHotspot
     };
 
     if (state.scene === "la-boutique" && state.wardrobe) {
@@ -778,6 +803,7 @@
     const dy = e.clientY - drag.y0;
     const now = performance.now();
     const dt = Math.max(0.008, (now - drag.lastT) / 1000);
+    drag.prevX = drag.lastX;
     const instVel = (e.clientX - drag.lastX) / dt;
     drag.velX = drag.velX * 0.6 + instVel * 0.4;
     drag.lastX = e.clientX;
@@ -819,7 +845,14 @@
         return;
       }
       if (drag.mode === "rack-wave") {
-        const step = (e.movementX || 0) / Math.max(240, rect.width * 0.6);
+        if (state.maxPanX > 4 && window.innerWidth <= 760) {
+          // Mobile portrait: empty-rail drag pans the filmed plate so every garment can be reached.
+          // Desktop windows can be slightly narrower than the 16:9 plate too, but there the rail itself should glide.
+          state.panX = Math.max(-state.maxPanX, Math.min(state.maxPanX, drag.pan0 + dx));
+          applyTransform();
+          return;
+        }
+        const step = (e.clientX - drag.prevX) / Math.max(240, rect.width * 0.6);
         state.wardrobe.nudgeAll(step);
         return;
       }
@@ -832,6 +865,7 @@
         if (Math.abs(dx) > Math.abs(dy) * 1.2 && Math.abs(dx) > 36) {
           drag.mode = "done";
           state.crate.browse(dx > 0 ? -1 : 1);
+          setCrateDefaultCaption();
         } else if (dy < -28 && drag.hitCrateSlot >= 0) {
           drag.mode = "done";
           const alb = state.crate.lift(drag.hitCrateSlot);
@@ -841,12 +875,26 @@
       return;
     }
 
+    if (drag.onHotspot) {
+      if (Math.hypot(dx, dy) > (drag.isTouch ? 12 : 8)) drag.moved = true;
+      if (!drag.moved) return;
+    }
+
     // Standard scene horizontal pan (especially smooth on mobile portrait & El Mural)
     if (state.maxPanX > 4) {
       state.panX = Math.max(-state.maxPanX, Math.min(state.maxPanX, drag.pan0 + dx));
       applyTransform();
     }
   });
+
+  function setCrateDefaultCaption() {
+    setCaption({
+      era1: true,
+      eyebrow: "Era I · La Tienda de Discos · 2018",
+      title: "Release Day Crate",
+      note: "Pull a record up from the crate to hold the catalog in your hands, or swipe sideways to browse from 2018 through Real Hasta La Muerte II."
+    });
+  }
 
   function onAlbumLifted(alb) {
     if (alb.preview) playTrack(alb.preview, { volume: 0.48, fadeMs: 500 });
@@ -860,6 +908,7 @@
           label: "Return to crate",
           onClick: () => {
             if (state.crate) state.crate.returnLifted();
+            setCrateDefaultCaption();
           }
         }
       ]
@@ -897,12 +946,24 @@
         if (alb) onAlbumLifted(alb);
       } else if (state.crate.lifted) {
         state.crate.returnLifted();
+        setCrateDefaultCaption();
       }
     }
+
+    if (drag.onHotspot && drag.moved) suppressClickUntil = performance.now() + 400;
 
     stage.classList.remove("is-dragging");
     drag = null;
   }
+
+  let suppressClickUntil = 0;
+  stage.addEventListener("click", (e) => {
+    if (performance.now() < suppressClickUntil && e.target.closest(".hotspot")) {
+      e.stopPropagation();
+      e.preventDefault();
+      suppressClickUntil = 0;
+    }
+  }, true);
 
   window.addEventListener("pointerup", finishPointer);
   window.addEventListener("pointercancel", finishPointer);
@@ -920,6 +981,7 @@
       if (Math.abs(delta) > 22 && !stage._crateWheelLock) {
         stage._crateWheelLock = true;
         state.crate.browse(delta > 0 ? 1 : -1);
+        setCrateDefaultCaption();
         setTimeout(() => { stage._crateWheelLock = false; }, 320);
       }
     }
