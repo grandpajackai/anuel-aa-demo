@@ -125,8 +125,8 @@
 
   window.addEventListener("resize", () => {
     layoutFrame();
-    if (state.scene === "era-2") centerPlateX(isMobile() ? 0.163 : 0.5);
-    if (state.scene === "la-calle") centerPlateX(isMobile() ? 0.30 : 0.5);
+    if (state.scene === "era-2") centerPlateX(isMobile() ? 0.163 : (isPortrait() ? 0.28 : 0.5));
+    if (state.scene === "la-calle") centerPlateX((isMobile() || isPortrait()) ? 0.32 : 0.5);
   });
 
   /* -------------------- Era Audio Crossfader -------------------- */
@@ -630,7 +630,7 @@
         worldLayer.appendChild(glow);
 
         layoutFrame();
-        centerPlateX(isMobile() ? 0.30 : 0.5);
+        centerPlateX((isMobile() || isPortrait()) ? 0.32 : 0.5);
 
         addHotspot({
           x: 0.01, y: 0.10, w: 0.29, h: 0.66,
@@ -712,7 +712,7 @@
         // Start on era1-street-branded.jpg (matches street-walk-hold.mp4 frame 0, MAD=2.4)
         swapPlate("assets/plates/era1-street-branded.jpg", { token, immediate: !!opts.fromPhoneBridge });
         layoutFrame();
-        centerPlateX(isMobile() ? 0.30 : 0.5);
+        centerPlateX((isMobile() || isPortrait()) ? 0.32 : 0.5);
         setCaption({
           era1: true,
           eyebrow: "Era I · Carolina, Puerto Rico · 2018",
@@ -819,12 +819,12 @@
       playTrack(DATA.audio.era2Primary.url, { volume: 0.42 });
 
       layoutFrame();
-      centerPlateX(isMobile() ? 0.163 : 0.5);
+      centerPlateX(isMobile() ? 0.163 : (isPortrait() ? 0.28 : 0.5));
 
       function showCourtyardHub(immediatePlate) {
         if (token !== state.navToken) return;
         clearWorld();
-        centerPlateX(isMobile() ? 0.163 : 0.5);
+        centerPlateX(isMobile() ? 0.163 : (isPortrait() ? 0.28 : 0.5));
         if (immediatePlate) {
           plate.src = "assets/plates/era2-courtyard-cybertruck-full.jpg";
         } else {
@@ -901,7 +901,7 @@
             return;
           }
           const shot = arrivalShots[idx];
-          if (isMobile() && shot.mobileX != null) centerPlateX(shot.mobileX);
+          if ((isMobile() || isPortrait()) && shot.mobileX != null) centerPlateX(shot.mobileX);
           let advanced = false;
           const next = () => {
             if (advanced || arrived || token !== state.navToken) return;
