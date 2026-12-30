@@ -78,17 +78,25 @@ html, body {
 #frame > img.plate {
   z-index: 1;
   background: #050507;
-  transition: filter 0.45s ease, opacity 0.55s ease;
+  transition: filter 0.45s ease, opacity 0.45s ease;
 }
-
-#frame > video.scene-vid {
+#frame > img.plate.plate-incoming {
   z-index: 2;
   opacity: 0;
-  transition: opacity 0.55s ease, filter 0.45s ease;
+  background: transparent;
+  pointer-events: none;
+  transition: opacity 0.42s ease, filter 0.45s ease;
+}
+#frame > img.plate.plate-incoming.is-visible { opacity: 1; }
+
+#frame > video.scene-vid {
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.52s ease, filter 0.45s ease;
   pointer-events: none;
 }
 #frame > video.scene-vid.is-visible { opacity: 1; }
-#frame > video.scene-vid.is-front { z-index: 3; }
+#frame > video.scene-vid.is-front { z-index: 4; }
 
 .stage.is-inspecting #frame > img.plate,
 .stage.is-inspecting #frame > video.scene-vid {

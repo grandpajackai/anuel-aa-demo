@@ -67,6 +67,8 @@
     bridgeTimer: null,
     streetArrived: false,
     arrivalPlayed: false,
+    navToken: 0,
+    onStreetWalkToArch: null,
     history: []
   };
 
@@ -224,19 +226,72 @@
     hintEl._t = setTimeout(() => hintEl.classList.remove("is-shown"), 4200);
   }
 
+  /* -------------------- Smooth Dual-Plate Crossfader -------------------- */
+  function swapPlate(src, opts) {
+    opts = opts || {};
+    const token = opts.token != null ? opts.token : state.navToken;
+    // Remove any superseded incoming overlays
+    frame.querySelectorAll("img.plate-incoming").forEach((el) => {
+      try { el.remove(); } catch (_) {}
+    });
+
+    if (opts.immediate || plate.getAttribute("src") === src) {
+      plate.src = src;
+      return;
+    }
+
+    const incoming = document.createElement("img");
+    incoming.className = "plate plate-incoming";
+    incoming.alt = "";
+    incoming.src = src;
+
+    let done = false;
+    function commit() {
+      if (done) return;
+      done = true;
+      if (token !== state.navToken) {
+        try { incoming.remove(); } catch (_) {}
+        return;
+      }
+      frame.insertBefore(incoming, plate.nextSibling);
+      requestAnimationFrame(() => {
+        if (token !== state.navToken) {
+          try { incoming.remove(); } catch (_) {}
+          return;
+        }
+        incoming.classList.add("is-visible");
+        setTimeout(() => {
+          if (token === state.navToken) {
+            plate.src = src;
+          }
+          try { incoming.remove(); } catch (_) {}
+        }, 460);
+      });
+    }
+
+    if (incoming.decode) {
+      incoming.decode().then(commit).catch(commit);
+    } else {
+      incoming.addEventListener("load", commit, { once: true });
+      incoming.addEventListener("error", commit, { once: true });
+    }
+    setTimeout(commit, 350);
+  }
+
   /* -------------------- Zero-Black-Frame Living Video Swapper -------------------- */
   function swapVideo(src, opts) {
     opts = opts || {};
-    const outgoing = state.activeVideo;
+    const token = opts.token != null ? opts.token : state.navToken;
+    const prevVideos = Array.from(frame.querySelectorAll("video.scene-vid"));
 
     if (!src) {
-      if (outgoing) {
-        outgoing.classList.remove("is-visible", "is-front");
+      prevVideos.forEach((v) => {
+        v.classList.remove("is-visible", "is-front");
         setTimeout(() => {
-          try { outgoing.pause(); outgoing.remove(); } catch (_) {}
+          try { v.pause(); v.remove(); } catch (_) {}
         }, 560);
-        state.activeVideo = null;
-      }
+      });
+      state.activeVideo = null;
       return null;
     }
 
@@ -259,13 +314,28 @@
     function reveal() {
       if (revealed) return;
       revealed = true;
-      vid.classList.add("is-visible");
-      if (outgoing && outgoing !== vid) {
-        outgoing.classList.remove("is-front");
-        setTimeout(() => {
-          try { outgoing.pause(); outgoing.remove(); } catch (_) {}
-        }, 620);
+      if (token !== state.navToken) {
+        try { vid.pause(); vid.remove(); } catch (_) {}
+        return;
       }
+      vid.classList.add("is-visible");
+      prevVideos.forEach((v) => {
+        if (v !== vid) {
+          v.classList.remove("is-front");
+          setTimeout(() => {
+            try { v.pause(); v.remove(); } catch (_) {}
+          }, 580);
+        }
+      });
+      if (opts.plateAfterReveal) {
+        const nextPlate = opts.plateAfterReveal;
+        setTimeout(() => {
+          if (token === state.navToken && state.activeVideo === vid) {
+            plate.src = nextPlate;
+          }
+        }, 540);
+      }
+      if (opts.onReveal) opts.onReveal();
     }
 
     if (typeof vid.requestVideoFrameCallback === "function") {
@@ -273,11 +343,12 @@
     }
     vid.addEventListener("loadeddata", () => requestAnimationFrame(reveal), { once: true });
     vid.addEventListener("canplay", () => requestAnimationFrame(reveal), { once: true });
-    // Safety fallback so poster/video never stalls
-    setTimeout(reveal, 700);
+    setTimeout(reveal, 650);
 
     if (opts.onEnded) {
-      vid.addEventListener("ended", opts.onEnded, { once: true });
+      vid.addEventListener("ended", () => {
+        if (token === state.navToken) opts.onEnded();
+      }, { once: true });
     }
 
     vid.play().catch(() => { reveal(); });
@@ -462,17 +533,27 @@
   }
 
   function go(sceneName, opts) {
+    opts = opts || {};
     // Aliases for removed or renamed rooms so any deep link still lands cleanly
     if (sceneName === "la-mesa") sceneName = "rhlm2-sessions";
     if (sceneName === "el-mural") sceneName = "era-2";
     if (sceneName === "mirror") sceneName = "era-2";
 
-    hideBridge();
+    if (!opts.fromPhoneBridge) {
+      hideBridge();
+    } else {
+      setTimeout(hideBridge, 260);
+    }
+
     const prev = state.scene;
-    if (!(opts && opts.fromBack) && prev && prev !== sceneName) {
+    if (!opts.fromBack && prev && prev !== sceneName) {
       state.history.push(prev);
       if (state.history.length > 20) state.history.shift();
     }
+
+    state.navToken += 1;
+    const token = state.navToken;
+    state.onStreetWalkToArch = null;
 
     clearWorld();
     state.scene = sceneName;
@@ -482,7 +563,6 @@
     state.panY = 0;
     state.zoom = 1;
     if ((prev === "era-2") !== (sceneName === "era-2")) {
-      // Match the frame to the incoming plate so the whole courtyard stays visible.
       frame.style.transition = "none";
       layoutFrame();
       void frame.offsetWidth;
@@ -494,16 +574,10 @@
     endCardUI.classList.toggle("is-shown", sceneName === "end-card");
     endCardUI.setAttribute("aria-hidden", String(sceneName !== "end-card"));
 
-    // Always-visible 1-click Courtyard Hub button everywhere except when already in the hub
-    if (hubBtn) {
-      const backIsHub = ["era-2", "la-boutique", "el-estudio", "rhlm2-sessions", "finale", "end-card"].includes(sceneName);
-      hubBtn.hidden = backIsHub;
-    }
-
     if (sceneName === "cold-open") {
       backBtn.hidden = true;
-      plate.src = "assets/plates/cold-open-phone.jpg";
-      swapVideo(null);
+      swapPlate("assets/plates/cold-open-phone.jpg", { token });
+      swapVideo(null, { token });
       setCaption(null);
       return;
     }
@@ -514,10 +588,15 @@
       backBtn.onclick = () => go("cold-open", { fromBack: true });
       playTrack(DATA.audio.era1Primary.url, { volume: 0.42 });
 
-      function showStreetInteractive() {
+      function showStreetInteractive(fromSettle) {
+        if (token !== state.navToken) return;
         clearWorld();
-        plate.src = "assets/plates/era1-street-hold.jpg";
-        swapVideo(null);
+        if (fromSettle) {
+          plate.src = "assets/plates/era1-street-hold.jpg";
+        } else {
+          swapPlate("assets/plates/era1-street-hold.jpg", { token });
+        }
+        swapVideo(null, { token });
 
         const glow = document.createElement("div");
         glow.className = "arch-sign-glow";
@@ -548,17 +627,22 @@
           note: "Release night on a humid blue street. Anuel holds mid-street between La Tienda de Discos and the glowing Real Hasta la Muerte 2 arch.",
           links: [
             { label: "La Tienda de Discos", onClick: () => go("la-tienda") },
-            { label: "Walk Through El Arco → 2026", onClick: () => walkToArch() },
-            { label: "El Patio Hub →", onClick: () => go("era-2") }
+            { label: "Walk Through El Arco → 2026", onClick: () => walkToArch() }
           ]
         });
         showHint("la-calle", isMobile() ? "Swipe to look around · Tap La Tienda de Discos or El Arco" : "Click La Tienda de Discos or El Arco to walk through into 2026");
       }
 
       function walkToArch() {
+        if (state.scene !== "la-calle") return;
+        state.navToken += 1;
+        const walkToken = state.navToken;
+        state.onStreetWalkToArch = null;
         clearWorld();
         playTrack(DATA.audio.era2Primary.url, { volume: 0.48, fadeMs: 1800 });
-        plate.src = "assets/plates/arch-front-rhlm2.jpg";
+        // Center the mobile viewport on Anuel and El Arco during the forward walk
+        centerPlateX(0.5);
+        // Keep era1-street-hold.jpg as the plate until street-walk-to-arch.mp4 has revealed (zero arch flash!)
         setCaption({
           eyebrow: "El Arco · 2018 → 2026",
           title: "Walking Into the Gold",
@@ -569,21 +653,28 @@
         });
         let done = false;
         const finish = () => {
-          if (done || state.scene !== "la-calle") return;
+          if (done || walkToken !== state.navToken) return;
           done = true;
-          go("arch-cross");
+          go("arch-cross", { fromArchWalk: true });
         };
         swapVideo("assets/video/street-walk-to-arch.mp4", {
+          token: walkToken,
           loop: false,
           poster: "assets/plates/era1-street-hold.jpg",
+          plateAfterReveal: "assets/plates/arch-front-rhlm2.jpg",
           onEnded: finish
         });
-        state.cutsceneTimer = setTimeout(finish, 6200);
+        state.cutsceneTimer = setTimeout(finish, 6000);
       }
 
-      if (!state.streetArrived && !(opts && opts.fromBack)) {
+      state.onStreetWalkToArch = walkToArch;
+
+      if (!state.streetArrived && !opts.fromBack) {
         state.streetArrived = true;
-        plate.src = "assets/plates/era1-street-hold.jpg";
+        // Start on era1-street-branded.jpg (matches street-walk-hold.mp4 frame 0, MAD=2.4)
+        swapPlate("assets/plates/era1-street-branded.jpg", { token, immediate: !!opts.fromPhoneBridge });
+        layoutFrame();
+        centerPlateX(isMobile() ? 0.30 : 0.5);
         setCaption({
           era1: true,
           eyebrow: "Era I · Carolina, Puerto Rico · 2018",
@@ -596,18 +687,20 @@
         });
         let settled = false;
         const settle = () => {
-          if (settled || state.scene !== "la-calle") return;
+          if (settled || token !== state.navToken) return;
           settled = true;
-          showStreetInteractive();
+          showStreetInteractive(true);
         };
         swapVideo("assets/video/street-walk-hold.mp4", {
+          token,
           loop: false,
           poster: "assets/plates/era1-street-branded.jpg",
+          plateAfterReveal: "assets/plates/era1-street-hold.jpg",
           onEnded: settle
         });
-        state.cutsceneTimer = setTimeout(settle, 6000);
+        state.cutsceneTimer = setTimeout(settle, 5200);
       } else {
-        showStreetInteractive();
+        showStreetInteractive(false);
       }
       return;
     }
@@ -616,8 +709,8 @@
       backBtn.hidden = false;
       backBtn.textContent = "← La Calle";
       backBtn.onclick = () => go("la-calle", { fromBack: true });
-      plate.src = "assets/plates/era1-record-shop.jpg";
-      swapVideo(null);
+      swapPlate("assets/plates/era1-record-shop.jpg", { token });
+      swapVideo(null, { token });
       playTrack(DATA.audio.era1Primary.url, { volume: 0.34 });
 
       const crate = new window.AnuelCrate();
@@ -639,11 +732,22 @@
 
     if (sceneName === "arch-cross") {
       backBtn.hidden = false;
-      backBtn.textContent = "← La Calle";
-      backBtn.onclick = () => go("la-calle", { fromBack: true });
-      plate.src = "assets/plates/arch-front-rhlm2.jpg";
-      swapVideo("assets/video/arch-living-loop.mp4", { loop: true, poster: plate.src });
-      // Crossfade into Real Hasta La Muerte II (2026) as you face the monumental arch
+      const cameFromCourtyard = prev === "era-2";
+      backBtn.textContent = cameFromCourtyard ? "← El Patio" : "← La Calle";
+      backBtn.onclick = () => go(cameFromCourtyard ? "era-2" : "la-calle", { fromBack: true });
+
+      if (opts.fromArchWalk) {
+        // Outgoing street-walk-to-arch.mp4 is already covering the frame on the exact matching arch end frame
+        plate.src = "assets/plates/arch-front-rhlm2.jpg";
+      } else {
+        swapPlate("assets/plates/arch-front-rhlm2.jpg", { token });
+      }
+      swapVideo("assets/video/arch-living-loop.mp4", {
+        token,
+        loop: true,
+        poster: "assets/plates/arch-front-rhlm2.jpg",
+        plateAfterReveal: "assets/plates/arch-front-rhlm2.jpg"
+      });
       playTrack(DATA.audio.era2Primary.url, { volume: 0.48, fadeMs: 1800 });
 
       const enterCourtyard = () => go("era-2", { playArrival: !state.arrivalPlayed });
@@ -674,17 +778,21 @@
       backBtn.hidden = false;
       backBtn.textContent = "← El Arco";
       backBtn.onclick = () => go("arch-cross", { fromBack: true });
-      plate.src = "assets/plates/era2-courtyard-cybertruck-full.jpg";
       playTrack(DATA.audio.era2Primary.url, { volume: 0.42 });
 
-      // Frame the whole boutique sign and the parked Cybertruck between the safe edges.
       layoutFrame();
       centerPlateX(isMobile() ? 0.163 : 0.5);
 
-      function showCourtyardHub() {
+      function showCourtyardHub(immediatePlate) {
+        if (token !== state.navToken) return;
         clearWorld();
-        swapVideo(null);
-        plate.src = "assets/plates/era2-courtyard-cybertruck-full.jpg";
+        centerPlateX(isMobile() ? 0.163 : 0.5);
+        if (immediatePlate) {
+          plate.src = "assets/plates/era2-courtyard-cybertruck-full.jpg";
+        } else {
+          swapPlate("assets/plates/era2-courtyard-cybertruck-full.jpg", { token });
+        }
+        swapVideo(null, { token });
 
         addHotspot({ x: 0.06, y: 0.31, w: 0.21, h: 0.40, label: "Real Hasta la Muerte Boutique", signed: true, onClick: () => go("la-boutique") });
         addHotspot({ x: 0.350, y: 0.36, w: 0.13, h: 0.34, label: "El Estudio", signed: true, onClick: () => go("el-estudio") });
@@ -706,52 +814,59 @@
         showHint("era-2", isMobile() ? "Swipe across courtyard · Tap any doorway or the Cybertruck" : "Enter any storefront, step through El Arco, or tap the Cybertruck");
       }
 
-      if (opts && opts.playArrival && !state.arrivalPlayed) {
+      if (opts.playArrival && !state.arrivalPlayed) {
         state.arrivalPlayed = true;
         let arrived = false;
         const skipToHub = () => {
-          if (arrived || state.scene !== "era-2") return;
+          if (arrived || token !== state.navToken) return;
           arrived = true;
           if (state.cutsceneTimer) { clearTimeout(state.cutsceneTimer); state.cutsceneTimer = null; }
-          showCourtyardHub();
+          showCourtyardHub(true);
         };
         const arrivalShots = [
           {
             src: "assets/video/courtyard-arrival-pullup.mp4",
+            mobileX: 0.72,
             poster: "assets/plates/era2-courtyard-cybertruck-full.jpg",
-            maxMs: 5200,
+            plateAfterReveal: "assets/plates/era2-courtyard-cybertruck-full.jpg",
+            maxMs: 4900,
             eyebrow: "El Patio de Oro · Arrival · 2026",
             title: "The Cybertruck Pulls Up",
             note: "Pulling smoothly into the curb outside El Estudio and the RHLM II Sessions."
           },
           {
             src: "assets/video/courtyard-arrival-stepout.mp4",
+            mobileX: 0.52,
             poster: "assets/plates/finale-cybertruck.jpg",
-            maxMs: 5000,
+            plateAfterReveal: "assets/plates/era2-courtyard-cybertruck-full.jpg",
+            maxMs: 3300,
             eyebrow: "El Patio de Oro · Arrival · 2026",
             title: "Anuel Steps Out",
             note: "Black tailored suit, dark shades, stainless steel at the curb."
           },
           {
             src: "assets/video/courtyard-arrival-walkin.mp4",
+            mobileX: 0.50,
             poster: "assets/plates/era2-courtyard-cybertruck-full.jpg",
-            maxMs: 6000,
+            plateAfterReveal: "assets/plates/studio-plaques-47.jpg",
+            maxMs: 5800,
             eyebrow: "El Patio de Oro · Entering El Estudio",
-            title: "Walking Into the Studio",
-            note: "The Cybertruck stays parked at the curb as Anuel heads straight into El Estudio."
+            title: "Walking Into El Estudio",
+            note: "The Cybertruck stays parked at the curb as Anuel walks straight through the El Estudio glass doors."
           }
         ];
         function runArrivalShot(idx) {
-          if (arrived || state.scene !== "era-2") return;
+          if (arrived || token !== state.navToken) return;
           if (idx >= arrivalShots.length) {
             arrived = true;
-            go("el-estudio");
+            go("el-estudio", { fromArrival: true });
             return;
           }
           const shot = arrivalShots[idx];
+          if (isMobile() && shot.mobileX != null) centerPlateX(shot.mobileX);
           let advanced = false;
           const next = () => {
-            if (advanced || arrived || state.scene !== "era-2") return;
+            if (advanced || arrived || token !== state.navToken) return;
             advanced = true;
             if (state.cutsceneTimer) { clearTimeout(state.cutsceneTimer); state.cutsceneTimer = null; }
             runArrivalShot(idx + 1);
@@ -761,32 +876,33 @@
             title: shot.title,
             note: shot.note,
             links: [
-              { label: "Skip to Courtyard →", onClick: skipToHub },
-              { label: "Enter El Estudio →", onClick: () => { arrived = true; go("el-estudio"); } },
-              { label: "RHLM II Sessions →", onClick: () => { arrived = true; go("rhlm2-sessions"); } }
+              { label: "Skip to El Patio Hub →", onClick: skipToHub },
+              { label: "Enter El Estudio →", onClick: () => { arrived = true; go("el-estudio"); } }
             ]
           });
           swapVideo(shot.src, {
+            token,
             loop: false,
             poster: shot.poster,
+            plateAfterReveal: shot.plateAfterReveal,
             onEnded: next
           });
           state.cutsceneTimer = setTimeout(next, shot.maxMs);
         }
         runArrivalShot(0);
       } else {
-        showCourtyardHub();
+        showCourtyardHub(false);
       }
       return;
     }
 
     if (sceneName === "la-boutique") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Courtyard";
+      backBtn.textContent = "← El Patio";
       backBtn.onclick = () => go("era-2", { fromBack: true });
       viewAllBtn.hidden = false;
-      plate.src = "assets/plates/era2-boutique-rail.jpg";
-      swapVideo(null);
+      swapPlate("assets/plates/era2-boutique-rail.jpg", { token });
+      swapVideo(null, { token });
       playTrack(DATA.audio.era2Primary.url, { volume: 0.36 });
 
       const w = new window.AnuelWardrobe();
@@ -797,7 +913,7 @@
       });
       state.wardrobe = w;
       loadMerchImages().then((loaded) => {
-        if (state.wardrobe === w) w.load(loaded);
+        if (token === state.navToken && state.wardrobe === w) w.load(loaded);
       });
 
       setBoutiqueDefaultCaption();
@@ -807,11 +923,28 @@
 
     if (sceneName === "el-estudio") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Courtyard";
+      backBtn.textContent = "← El Patio";
       backBtn.onclick = () => go("era-2", { fromBack: true });
-      plate.src = "assets/plates/studio-plaques-47.jpg";
-      swapVideo("assets/video/studio-living-loop.mp4", { loop: true, poster: plate.src });
+      if (opts.fromArrival) {
+        plate.src = "assets/plates/studio-plaques-47.jpg";
+      } else {
+        swapPlate("assets/plates/studio-plaques-47.jpg", { token });
+      }
+      swapVideo("assets/video/studio-living-loop.mp4", {
+        token,
+        loop: true,
+        poster: "assets/plates/studio-plaques-47.jpg",
+        plateAfterReveal: "assets/plates/studio-plaques-47.jpg"
+      });
       playTrack(DATA.audio.era2Studio.url, { volume: 0.44 });
+
+      function setStudioDefaultCaption() {
+        setCaption({
+          eyebrow: "Era II · El Estudio · 2026",
+          title: "Still Working",
+          note: "The prison phone is now a Neumann condenser. Behind him hang verified RIAA Multi-Platinum certifications and his fifth No. 1 Billboard Top Latin Albums plaque. Tap any plaque or the mic."
+        });
+      }
 
       DATA.studioEchoes.forEach((echo) => {
         addHotspot({
@@ -829,29 +962,45 @@
               title: echo.title,
               note: echo.note,
               links: [
-                { label: "← Back to Courtyard", onClick: () => go("era-2", { fromBack: true }) }
+                { label: "← Studio Overview", onClick: () => { centerPlateX(0.5); setStudioDefaultCaption(); } },
+                { label: "← Back to El Patio", onClick: () => go("era-2", { fromBack: true }) }
               ]
             });
           }
         });
       });
 
-      setCaption({
-        eyebrow: "Era II · El Estudio · 2026",
-        title: "Still Working",
-        note: "The prison phone is now a Neumann condenser. Behind him hang verified RIAA Multi-Platinum certifications and his fifth No. 1 Billboard Top Latin Albums plaque. Tap any plaque or the mic."
-      });
+      setStudioDefaultCaption();
       showHint("el-estudio", "Tap any RIAA plaque, the mic, or Anuel to inspect");
       return;
     }
 
     if (sceneName === "rhlm2-sessions") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Courtyard";
+      backBtn.textContent = "← El Patio";
       backBtn.onclick = () => go("era-2", { fromBack: true });
-      plate.src = "assets/plates/rhlm2-sessions.jpg";
-      swapVideo("assets/video/sessions-living-loop.mp4", { loop: true, poster: plate.src });
+      swapPlate("assets/plates/rhlm2-sessions.jpg", { token });
+      swapVideo("assets/video/sessions-living-loop.mp4", {
+        token,
+        loop: true,
+        poster: "assets/plates/rhlm2-sessions.jpg",
+        plateAfterReveal: "assets/plates/rhlm2-sessions.jpg"
+      });
       playTrack(DATA.audio.era2Primary.url, { volume: 0.38 });
+
+      function setSessionsDefaultCaption() {
+        const stationLinks = CREW.map((st) => ({
+          label: st.name.split(" (")[0],
+          onClick: () => focusSession(st)
+        }));
+        stationLinks.push({ label: "Stream Full Album ↗", href: "https://open.spotify.com/album/4Gqg391dMB9BA7pPW331Ag" });
+        setCaption({
+          eyebrow: "Era II · Real Hasta La Muerte II · 23 Tracks",
+          title: "RHLM II · The Sessions",
+          note: "Inside the live listening room for his No. 1 album — tap any collaborator or station below to stream their verified RHLM II tracks.",
+          links: stationLinks
+        });
+      }
 
       function focusSession(station) {
         centerPlateX(station.headX);
@@ -859,7 +1008,7 @@
           playTrack(DATA.audio[station.trackKey].url, { volume: 0.42, fadeMs: 900 });
         }
         const trackLinks = (station.tracks || []).map((t) => ({ label: t.label, href: t.href }));
-        trackLinks.push({ label: "← Back to Courtyard", onClick: () => go("era-2", { fromBack: true }) });
+        trackLinks.push({ label: "← All Stations", onClick: () => { centerPlateX(0.5); setSessionsDefaultCaption(); } });
         setCaption({
           eyebrow: station.slotLabel,
           title: station.name,
@@ -876,29 +1025,17 @@
         });
       });
 
-      setCaption({
-        eyebrow: "Era II · Real Hasta La Muerte II · 23 Tracks",
-        title: "RHLM II · The Sessions",
-        note: "Inside the live listening room for his No. 1 album — tap any musician or station below to stream their verified RHLM II tracks.",
-        links: [
-          { label: "Production Decks", onClick: () => focusSession(CREW[0]) },
-          { label: "Guitars & Synths", onClick: () => focusSession(CREW[1]) },
-          { label: "Blessd & Wisin", onClick: () => focusSession(CREW[2]) },
-          { label: "Island Royalty", onClick: () => focusSession(CREW[3]) },
-          { label: "Stream Full Album ↗", href: "https://open.spotify.com/album/4Gqg391dMB9BA7pPW331Ag" }
-        ]
-      });
+      setSessionsDefaultCaption();
       showHint("rhlm2-sessions", "Tap any active studio station to stream their RHLM II tracks");
       return;
     }
 
     if (sceneName === "finale") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Courtyard";
+      backBtn.textContent = "← El Patio";
       backBtn.onclick = () => go("era-2", { fromBack: true });
-      // Parked photoreal Tesla Cybertruck still — zero looping video
-      plate.src = "assets/plates/finale-cybertruck.jpg";
-      swapVideo(null);
+      swapPlate("assets/plates/finale-cybertruck.jpg", { token });
+      swapVideo(null, { token });
       playTrack(DATA.audio.era2Finale.url, { volume: 0.48 });
       setCaption({
         eyebrow: "El Garaje · 2026",
@@ -906,7 +1043,7 @@
         note: "Eight years from the prison payphone to the stainless-steel Cybertruck parked outside his own courtyard — Real Hasta la Muerte II at No. 1.",
         links: [
           { label: "End Card →", onClick: () => go("end-card") },
-          { label: "← Back to Courtyard", onClick: () => go("era-2", { fromBack: true }) }
+          { label: "← Back to El Patio", onClick: () => go("era-2", { fromBack: true }) }
         ]
       });
       showHint("finale", "Step to the End Card or return to El Patio de Oro");
@@ -915,10 +1052,10 @@
 
     if (sceneName === "end-card") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Courtyard";
-      backBtn.onclick = () => go("era-2", { fromBack: true });
-      plate.src = "assets/plates/end-card-bg.jpg";
-      swapVideo(null);
+      backBtn.textContent = "← El Garaje";
+      backBtn.onclick = () => go("finale", { fromBack: true });
+      swapPlate("assets/plates/end-card-bg.jpg", { token });
+      swapVideo(null, { token });
       setCaption(null);
       return;
     }
@@ -942,7 +1079,7 @@
     }
     state.bridgeTimer = setTimeout(() => {
       state.bridgeTimer = null;
-      go("la-calle");
+      go("la-calle", { fromPhoneBridge: true });
     }, 2050);
   }
 
@@ -1003,8 +1140,14 @@
   roomDialog.querySelectorAll("[data-goto]").forEach((btn) => {
     btn.addEventListener("click", () => {
       state.audioUnlocked = true;
+      const target = btn.dataset.goto;
       closeDialog();
-      go(btn.dataset.goto);
+      if (target === state.scene) return;
+      if (state.scene === "la-calle" && target === "arch-cross" && typeof state.onStreetWalkToArch === "function") {
+        state.onStreetWalkToArch();
+        return;
+      }
+      go(target);
     });
   });
 
