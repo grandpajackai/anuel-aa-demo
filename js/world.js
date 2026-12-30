@@ -65,6 +65,8 @@
     hintShown: {},
     cutsceneTimer: null,
     bridgeTimer: null,
+    streetArrived: false,
+    arrivalPlayed: false,
     history: []
   };
 
@@ -181,6 +183,15 @@
     }
     capEl.classList.toggle("is-era1", !!cfg.era1);
     capEyebrow.textContent = cfg.eyebrow || "";
+    const prevMark = capEl.querySelector(".cap-brand-mark");
+    if (prevMark) prevMark.remove();
+    if (cfg.brandMark) {
+      const m = document.createElement("img");
+      m.className = "cap-brand-mark";
+      m.src = cfg.brandMark;
+      m.alt = cfg.brandMarkAlt || "Real Hasta la Muerte";
+      capEl.insertBefore(m, capTitle);
+    }
     capTitle.textContent = cfg.title || "";
     capNote.textContent = cfg.note || "";
     capLinks.innerHTML = "";
@@ -500,36 +511,100 @@
       backBtn.hidden = false;
       backBtn.textContent = "← La Llamada";
       backBtn.onclick = () => go("cold-open", { fromBack: true });
-      plate.src = "assets/plates/era1-street-loop-poster.jpg";
-      swapVideo("assets/video/era1-street-loop.mp4", { loop: true, poster: plate.src });
       playTrack(DATA.audio.era1Primary.url, { volume: 0.42 });
 
-      addHotspot({
-        x: 0.04, y: 0.14, w: 0.27, h: 0.64,
-        label: "La Tienda de Discos",
-        blue: true,
-        signed: true,
-        onClick: () => go("la-tienda")
-      });
-      addHotspot({
-        x: 0.56, y: 0.22, w: 0.19, h: 0.44,
-        label: "Cross El Arco → 2026",
-        by: 0.40, bx: 0.655,
-        onClick: () => go("arch-cross")
-      });
+      function showStreetInteractive() {
+        clearWorld();
+        plate.src = "assets/plates/era1-street-hold.jpg";
+        swapVideo(null);
 
-      setCaption({
-        era1: true,
-        eyebrow: "Era I · Carolina, Puerto Rico · 2018",
-        title: "La Calle",
-        note: "Release night on a humid blue street. Fans line up outside La Tienda de Discos for an artist who isn't free yet. Step through El Arco into 2026.",
-        links: [
-          { label: "La Tienda de Discos", onClick: () => go("la-tienda") },
-          { label: "Cross El Arco → 2026", onClick: () => go("arch-cross") },
-          { label: "El Patio Hub →", onClick: () => go("era-2") }
-        ]
-      });
-      showHint("la-calle", isMobile() ? "Swipe to look around · Tap a doorway or El Arco" : "Click La Tienda de Discos or cross El Arco into 2026");
+        const glow = document.createElement("div");
+        glow.className = "arch-sign-glow";
+        glow.setAttribute("aria-hidden", "true");
+        worldLayer.appendChild(glow);
+
+        addHotspot({
+          x: 0.01, y: 0.14, w: 0.34, h: 0.68,
+          label: "La Tienda de Discos",
+          bx: 0.15, by: 0.44,
+          blue: true,
+          onClick: () => go("la-tienda")
+        });
+        addHotspot({
+          x: 0.40, y: 0.06, w: 0.24, h: 0.48,
+          label: "Walk Through El Arco → 2026",
+          bx: 0.52, by: 0.28,
+          onClick: () => walkToArch()
+        });
+
+        setCaption({
+          era1: true,
+          eyebrow: "Era I · Carolina, Puerto Rico · 2018",
+          title: "La Calle",
+          note: "Release night on a humid blue street. Anuel holds mid-street between La Tienda de Discos and the glowing Real Hasta la Muerte 2 arch.",
+          links: [
+            { label: "La Tienda de Discos", onClick: () => go("la-tienda") },
+            { label: "Walk Through El Arco → 2026", onClick: () => walkToArch() },
+            { label: "El Patio Hub →", onClick: () => go("era-2") }
+          ]
+        });
+        showHint("la-calle", isMobile() ? "Swipe to look around · Tap La Tienda de Discos or El Arco" : "Click La Tienda de Discos or El Arco to walk through into 2026");
+      }
+
+      function walkToArch() {
+        clearWorld();
+        playTrack(DATA.audio.era2Primary.url, { volume: 0.48, fadeMs: 1800 });
+        plate.src = "assets/plates/arch-front-rhlm2.jpg";
+        setCaption({
+          eyebrow: "El Arco · 2018 → 2026",
+          title: "Walking Into the Gold",
+          note: "Following Anuel down Carolina straight into Real Hasta la Muerte II.",
+          links: [
+            { label: "Skip to El Arco →", onClick: () => go("arch-cross") }
+          ]
+        });
+        let done = false;
+        const finish = () => {
+          if (done || state.scene !== "la-calle") return;
+          done = true;
+          go("arch-cross");
+        };
+        swapVideo("assets/video/street-walk-to-arch.mp4", {
+          loop: false,
+          poster: "assets/plates/era1-street-hold.jpg",
+          onEnded: finish
+        });
+        state.cutsceneTimer = setTimeout(finish, 6200);
+      }
+
+      if (!state.streetArrived && !(opts && opts.fromBack)) {
+        state.streetArrived = true;
+        plate.src = "assets/plates/era1-street-hold.jpg";
+        setCaption({
+          era1: true,
+          eyebrow: "Era I · Carolina, Puerto Rico · 2018",
+          title: "La Calle",
+          note: "Release night on a humid blue street — Anuel walks toward the Real Hasta la Muerte 2 arch.",
+          links: [
+            { label: "La Tienda de Discos", onClick: () => go("la-tienda") },
+            { label: "Walk Through El Arco → 2026", onClick: () => walkToArch() }
+          ]
+        });
+        let settled = false;
+        const settle = () => {
+          if (settled || state.scene !== "la-calle") return;
+          settled = true;
+          showStreetInteractive();
+        };
+        swapVideo("assets/video/street-walk-hold.mp4", {
+          loop: false,
+          poster: "assets/plates/era1-street-branded.jpg",
+          onEnded: settle
+        });
+        state.cutsceneTimer = setTimeout(settle, 6000);
+      } else {
+        showStreetInteractive();
+      }
       return;
     }
 
@@ -562,24 +637,28 @@
       backBtn.hidden = false;
       backBtn.textContent = "← La Calle";
       backBtn.onclick = () => go("la-calle", { fromBack: true });
-      plate.src = "assets/plates/arch-front-2018.jpg";
-      swapVideo(null);
+      plate.src = "assets/plates/arch-front-rhlm2.jpg";
+      swapVideo("assets/video/arch-living-loop.mp4", { loop: true, poster: plate.src });
       // Crossfade into Real Hasta La Muerte II (2026) as you face the monumental arch
       playTrack(DATA.audio.era2Primary.url, { volume: 0.48, fadeMs: 1800 });
+
+      const enterCourtyard = () => go("era-2", { playArrival: !state.arrivalPlayed });
 
       addHotspot({
         x: 0.34, y: 0.30, w: 0.32, h: 0.62,
         label: "Enter El Patio de Oro →",
         bx: 0.50, by: 0.62,
-        onClick: () => go("era-2")
+        onClick: enterCourtyard
       });
 
       setCaption({
-        eyebrow: "El Arco · Real Hasta la Muerte 2 · 2018 → 2026",
+        eyebrow: "El Arco · 2018 → 2026",
+        brandMark: "assets/brand/rhlm-solid-gold.png",
+        brandMarkAlt: "Real Hasta la Muerte",
         title: "Eight Years, One Vow",
-        note: "The cold cobalt of 2018 Carolina opens straight into the gold of El Patio de Oro — boutique, studio, RHLM II sessions, and his Cybertruck waiting inside.",
+        note: "The cold cobalt of 2018 Carolina opens straight into the gold of El Patio de Oro — boutique, studio, RHLM II sessions, and his Cybertruck arriving inside.",
         links: [
-          { label: "Walk Through into El Patio →", onClick: () => go("era-2") },
+          { label: "Walk Through into El Patio →", onClick: enterCourtyard },
           { label: "← Back to 2018 Street", onClick: () => go("la-calle", { fromBack: true }) }
         ]
       });
@@ -591,33 +670,65 @@
       backBtn.hidden = false;
       backBtn.textContent = "← El Arco";
       backBtn.onclick = () => go("arch-cross", { fromBack: true });
-      // Parked photoreal Cybertruck courtyard still — zero looping car
       plate.src = "assets/plates/era2-courtyard-cybertruck-full.jpg";
-      swapVideo(null);
       playTrack(DATA.audio.era2Primary.url, { volume: 0.42 });
 
       // Frame the whole boutique sign and the parked Cybertruck between the safe edges.
       layoutFrame();
       centerPlateX(isMobile() ? 0.163 : 0.5);
 
-      addHotspot({ x: 0.06, y: 0.31, w: 0.21, h: 0.40, label: "Real Hasta la Muerte Boutique", signed: true, onClick: () => go("la-boutique") });
-      addHotspot({ x: 0.350, y: 0.36, w: 0.13, h: 0.34, label: "El Estudio", signed: true, onClick: () => go("el-estudio") });
-      addHotspot({ x: 0.535, y: 0.39, w: 0.16, h: 0.275, label: "RHLM II · Sessions", bx: 0.60, by: 0.48, signed: true, onClick: () => go("rhlm2-sessions") });
-      addHotspot({ x: 0.75, y: 0.23, w: 0.15, h: 0.32, label: "El Arco · 2018 → 2026", bx: 0.825, by: 0.40, onClick: () => go("arch-cross") });
-      addHotspot({ x: 0.585, y: 0.55, w: 0.335, h: 0.205, label: "Tesla Cybertruck · Finale", bx: 0.88, by: 0.62, labelAlign: "end", onClick: () => go("finale") });
+      function showCourtyardHub() {
+        clearWorld();
+        swapVideo(null);
+        plate.src = "assets/plates/era2-courtyard-cybertruck-full.jpg";
 
-      setCaption({
-        eyebrow: "Era II · Real Hasta La Muerte II · 2026",
-        title: "El Patio de Oro",
-        note: "Same island, eight years later. Every doorway around El Arco holds what the vow built — the boutique, the studio, the RHLM II sessions, and his Cybertruck parked at the curb.",
-        links: [
-          { label: "RHLM Boutique", onClick: () => go("la-boutique") },
-          { label: "El Estudio", onClick: () => go("el-estudio") },
-          { label: "RHLM II Sessions", onClick: () => go("rhlm2-sessions") },
-          { label: "Cybertruck Finale", onClick: () => go("finale") }
-        ]
-      });
-      showHint("era-2", isMobile() ? "Swipe across courtyard · Tap any doorway or the Cybertruck" : "Enter any storefront, step through El Arco, or tap the Cybertruck");
+        addHotspot({ x: 0.06, y: 0.31, w: 0.21, h: 0.40, label: "Real Hasta la Muerte Boutique", signed: true, onClick: () => go("la-boutique") });
+        addHotspot({ x: 0.350, y: 0.36, w: 0.13, h: 0.34, label: "El Estudio", signed: true, onClick: () => go("el-estudio") });
+        addHotspot({ x: 0.535, y: 0.39, w: 0.16, h: 0.275, label: "RHLM II · Sessions", bx: 0.60, by: 0.48, signed: true, onClick: () => go("rhlm2-sessions") });
+        addHotspot({ x: 0.75, y: 0.23, w: 0.15, h: 0.32, label: "El Arco · 2018 → 2026", bx: 0.825, by: 0.40, onClick: () => go("arch-cross") });
+        addHotspot({ x: 0.585, y: 0.55, w: 0.335, h: 0.205, label: "Tesla Cybertruck · Finale", bx: 0.88, by: 0.62, labelAlign: "end", onClick: () => go("finale") });
+
+        setCaption({
+          eyebrow: "Era II · Real Hasta La Muerte II · 2026",
+          title: "El Patio de Oro",
+          note: "Same island, eight years later. Every doorway around El Arco holds what the vow built — the boutique, the studio, the RHLM II sessions, and his Cybertruck parked at the curb.",
+          links: [
+            { label: "RHLM Boutique", onClick: () => go("la-boutique") },
+            { label: "El Estudio", onClick: () => go("el-estudio") },
+            { label: "RHLM II Sessions", onClick: () => go("rhlm2-sessions") },
+            { label: "Cybertruck Finale", onClick: () => go("finale") }
+          ]
+        });
+        showHint("era-2", isMobile() ? "Swipe across courtyard · Tap any doorway or the Cybertruck" : "Enter any storefront, step through El Arco, or tap the Cybertruck");
+      }
+
+      if (opts && opts.playArrival && !state.arrivalPlayed) {
+        state.arrivalPlayed = true;
+        let arrived = false;
+        const finishArrival = () => {
+          if (arrived || state.scene !== "era-2") return;
+          arrived = true;
+          showCourtyardHub();
+        };
+        setCaption({
+          eyebrow: "El Patio de Oro · Arrival · 2026",
+          title: "The Cybertruck Pulls Up",
+          note: "Anuel steps out into the courtyard — head straight into El Estudio or the RHLM II Sessions, or stay in El Patio.",
+          links: [
+            { label: "Skip Arrival →", onClick: finishArrival },
+            { label: "Enter El Estudio →", onClick: () => go("el-estudio") },
+            { label: "Enter RHLM II Sessions →", onClick: () => go("rhlm2-sessions") }
+          ]
+        });
+        swapVideo("assets/video/courtyard-arrival.mp4", {
+          loop: false,
+          poster: plate.src,
+          onEnded: finishArrival
+        });
+        state.cutsceneTimer = setTimeout(finishArrival, 7200);
+      } else {
+        showCourtyardHub();
+      }
       return;
     }
 
