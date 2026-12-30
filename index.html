@@ -1,1 +1,110 @@
-<!doctype html><meta name="robots" content="noindex,nofollow"><title>RHLM</title><p>Building…</p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>El Arco — Anuel AA · Real Hasta la Muerte (2018 → 2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Libre+Franklin:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/world.css" />
+</head>
+<body>
+  <main id="stage" class="stage" data-scene="cold-open">
+    <div id="camera">
+      <div id="frame">
+        <img id="plate" class="plate" src="assets/plates/cold-open-phone.jpg" alt="" />
+        <canvas id="wardrobe-canvas" class="shop-wardrobe" hidden></canvas>
+        <canvas id="wardrobe-inspect" class="shop-wardrobe-inspect" hidden></canvas>
+        <div id="hook-marker" class="hook-marker" hidden></div>
+        <div id="world-layer" class="world-layer"></div>
+      </div>
+    </div>
+
+    <!-- Top quiet chrome -->
+    <div class="chrome-top-left">
+      <button id="back-btn" class="quiet-link" type="button" hidden>← Back</button>
+    </div>
+    <div class="chrome-top-right">
+      <button id="view-all-btn" class="quiet-link" type="button" hidden>View all 8</button>
+      <button id="audio-btn" class="quiet-link" type="button" aria-pressed="false">Sound On</button>
+    </div>
+
+    <!-- Unboxed lower-left editorial caption -->
+    <section id="caption" aria-live="polite">
+      <p id="cap-eyebrow" class="eyebrow"></p>
+      <h2 id="cap-title" class="title"></h2>
+      <p id="cap-note" class="note"></p>
+      <div id="cap-links" class="links"></div>
+    </section>
+
+    <!-- One-time gesture hint -->
+    <div id="hint"></div>
+
+    <!-- Subtle bottom-right monogram -->
+    <button id="monogram-btn" class="monogram-btn" type="button" aria-label="Open world index">AA</button>
+
+    <!-- Beat 1: Cold Open (Ringing Phone) -->
+    <div id="cold-open-ui">
+      <div id="phone-handle" class="phone-handle" role="button" tabindex="0" aria-label="Lift receiver to answer call">
+        <div class="ring-pulse"></div>
+      </div>
+      <div class="cold-open-copy">
+        <p class="eyebrow">Carolina, Puerto Rico · 2018</p>
+        <h1>Real Hasta la Muerte</h1>
+        <p id="phone-prompt">Drag up or tap the receiver</p>
+        <button id="skip-intro-btn" class="cold-open-skip" type="button">Enter street directly</button>
+      </div>
+    </div>
+
+    <!-- Beat 6: End Card -->
+    <div id="end-card-ui" aria-hidden="true">
+      <p class="end-eyebrow">2018 → 2026 · No. 1 Top Latin Albums</p>
+      <h2>Real Hasta la Muerte</h2>
+      <p class="end-quote">“The first time, I was just happy to be free. Now, after everything, I truly appreciate the No. 1.”</p>
+      <div class="end-actions">
+        <button id="play-rhlm2-btn" class="play-rhlm-btn" type="button">▶ Play Real Hasta La Muerte II</button>
+        <button id="replay-world-btn" class="quiet-link" type="button">Walk El Arco again</button>
+      </div>
+    </div>
+
+    <!-- Boutique Collection Index Drawer -->
+    <aside id="collection-drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <h3>La Boutique RHLM</h3>
+        <button id="close-drawer-btn" class="quiet-link" type="button">Close</button>
+      </div>
+      <div id="drawer-grid" class="drawer-grid"></div>
+    </aside>
+
+    <!-- Hairline Room-List Dialog -->
+    <div id="room-dialog" aria-hidden="true">
+      <div class="room-dialog-inner">
+        <div class="room-dialog-head">
+          <span>El Arco · Chapters</span>
+          <button id="close-dialog-btn" class="quiet-link" type="button">Close</button>
+        </div>
+        <ul class="room-list">
+          <li><button type="button" data-goto="cold-open"><span class="r-name">La Llamada</span><span class="r-era">Cold Open · 2018</span></button></li>
+          <li><button type="button" data-goto="la-calle"><span class="r-name">La Calle, Carolina</span><span class="r-era">Era I · 2018</span></button></li>
+          <li><button type="button" data-goto="la-tienda"><span class="r-name">La Tienda de Discos</span><span class="r-era">Era I · Crate</span></button></li>
+          <li><button type="button" data-goto="arch-cross"><span class="r-name">El Arco</span><span class="r-era">2018 → 2026</span></button></li>
+          <li><button type="button" data-goto="era-2"><span class="r-name">El Patio de Oro</span><span class="r-era">Era II · 2026</span></button></li>
+          <li><button type="button" data-goto="la-boutique"><span class="r-name">La Boutique RHLM</span><span class="r-era">Era II · Merch</span></button></li>
+          <li><button type="button" data-goto="el-estudio"><span class="r-name">El Estudio</span><span class="r-era">Era II · Studio</span></button></li>
+          <li><button type="button" data-goto="la-mesa"><span class="r-name">La Mesa de los Reales</span><span class="r-era">Era II · Circle</span></button></li>
+          <li><button type="button" data-goto="el-mural"><span class="r-name">El Mural</span><span class="r-era">Era II · Legacy</span></button></li>
+          <li><button type="button" data-goto="finale"><span class="r-name">El Garaje · Finale</span><span class="r-era">Bugatti &amp; Close</span></button></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/crew-config.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/wardrobe.js"></script>
+  <script src="js/crate.js"></script>
+  <script src="js/world.js"></script>
+</body>
+</html>
