@@ -17,6 +17,8 @@
   const hookMarker = document.getElementById("hook-marker");
 
   const backBtn = document.getElementById("back-btn");
+  const hubBtn = document.getElementById("hub-btn");
+  const roomsBtn = document.getElementById("rooms-btn");
   const viewAllBtn = document.getElementById("view-all-btn");
   const audioBtn = document.getElementById("audio-btn");
   const monogramBtn = document.getElementById("monogram-btn");
@@ -31,7 +33,9 @@
   const coldOpenUI = document.getElementById("cold-open-ui");
   const phoneHandle = document.getElementById("phone-handle");
   const phonePrompt = document.getElementById("phone-prompt");
-  const skipIntroBtn = document.getElementById("skip-intro-btn");
+  const skipArchBtn = document.getElementById("skip-arch-btn");
+  const skipHubBtn = document.getElementById("skip-hub-btn");
+  const phoneBridge = document.getElementById("phone-bridge");
 
   const endCardUI = document.getElementById("end-card-ui");
   const playRhlm2Btn = document.getElementById("play-rhlm2-btn");
@@ -59,7 +63,9 @@
     currentAudio: null,
     currentAudioUrl: "",
     hintShown: {},
-    cutsceneTimer: null
+    cutsceneTimer: null,
+    bridgeTimer: null,
+    history: []
   };
 
   /* -------------------- Responsive 16:9 Frame Sizing -------------------- */
@@ -384,14 +390,55 @@
 
   function setBoutiqueDefaultCaption() {
     setCaption({
-      eyebrow: "Era II · La Boutique RHLM",
-      title: "Real Hasta la Muerte Atelier",
+      eyebrow: "Era II · Real Hasta la Muerte Boutique",
+      title: "Real Hasta la Muerte Boutique",
       note: "The 2018 hoodie reborn as a luxury house. Slide horizontally to glide through the rail, or pull down on any garment to inspect and turn it."
     });
   }
 
   /* -------------------- Scene Router -------------------- */
-  function go(sceneName) {
+  function hideBridge() {
+    if (state.bridgeTimer) {
+      clearTimeout(state.bridgeTimer);
+      state.bridgeTimer = null;
+    }
+    if (phoneBridge) {
+      phoneBridge.classList.remove("is-active");
+      phoneBridge.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function openRoomDialog() {
+    roomDialog.classList.add("is-open");
+    roomDialog.setAttribute("aria-hidden", "false");
+    roomDialog.querySelectorAll("[data-goto]").forEach((btn) => {
+      btn.classList.toggle("is-current", btn.dataset.goto === state.scene);
+    });
+  }
+
+  if (hubBtn) {
+    hubBtn.addEventListener("click", () => {
+      state.audioUnlocked = true;
+      go("era-2");
+    });
+  }
+  if (roomsBtn) {
+    roomsBtn.addEventListener("click", openRoomDialog);
+  }
+
+  function go(sceneName, opts) {
+    // Aliases for removed or renamed rooms so any deep link still lands cleanly
+    if (sceneName === "la-mesa") sceneName = "rhlm2-sessions";
+    if (sceneName === "el-mural") sceneName = "era-2";
+    if (sceneName === "mirror") sceneName = "era-2";
+
+    hideBridge();
+    const prev = state.scene;
+    if (!(opts && opts.fromBack) && prev && prev !== sceneName) {
+      state.history.push(prev);
+      if (state.history.length > 20) state.history.shift();
+    }
+
     clearWorld();
     state.scene = sceneName;
     stage.dataset.scene = sceneName;
@@ -405,6 +452,11 @@
     endCardUI.classList.toggle("is-shown", sceneName === "end-card");
     endCardUI.setAttribute("aria-hidden", String(sceneName !== "end-card"));
 
+    // Always-visible 1-click Courtyard Hub button everywhere except when already in the hub
+    if (hubBtn) {
+      hubBtn.hidden = sceneName === "era-2";
+    }
+
     if (sceneName === "cold-open") {
       backBtn.hidden = true;
       plate.src = "assets/plates/cold-open-phone.jpg";
@@ -416,7 +468,7 @@
     if (sceneName === "la-calle") {
       backBtn.hidden = false;
       backBtn.textContent = "← La Llamada";
-      backBtn.onclick = () => go("cold-open");
+      backBtn.onclick = () => go("cold-open", { fromBack: true });
       plate.src = "assets/plates/era1-street-loop-poster.jpg";
       swapVideo("assets/video/era1-street-loop.mp4", { loop: true, poster: plate.src });
       playTrack(DATA.audio.era1Primary.url, { volume: 0.42 });
@@ -439,20 +491,21 @@
         era1: true,
         eyebrow: "Era I · Carolina, Puerto Rico · 2018",
         title: "La Calle",
-        note: "Release night on a humid blue street. Fans line up outside La Tienda de Discos for an artist who isn't free yet. Follow him ahead toward El Arco.",
+        note: "Release night on a humid blue street. Fans line up outside La Tienda de Discos for an artist who isn't free yet. Step through El Arco into 2026.",
         links: [
-          { label: "Enter La Tienda de Discos", onClick: () => go("la-tienda") },
-          { label: "Walk through El Arco → 2026", onClick: () => go("arch-cross") }
+          { label: "La Tienda de Discos", onClick: () => go("la-tienda") },
+          { label: "Cross El Arco → 2026", onClick: () => go("arch-cross") },
+          { label: "El Patio Hub →", onClick: () => go("era-2") }
         ]
       });
-      showHint("la-calle", isMobile() ? "Swipe to look around · Tap a doorway or El Arco" : "Click La Tienda de Discos or walk through El Arco");
+      showHint("la-calle", isMobile() ? "Swipe to look around · Tap a doorway or El Arco" : "Click La Tienda de Discos or cross El Arco into 2026");
       return;
     }
 
     if (sceneName === "la-tienda") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Back";
-      backBtn.onclick = () => go("la-calle");
+      backBtn.textContent = "← La Calle";
+      backBtn.onclick = () => go("la-calle", { fromBack: true });
       plate.src = "assets/plates/era1-record-shop.jpg";
       swapVideo(null);
       playTrack(DATA.audio.era1Primary.url, { volume: 0.34 });
@@ -475,82 +528,68 @@
     }
 
     if (sceneName === "arch-cross") {
-      backBtn.hidden = true;
-      plate.src = "assets/plates/arch-cross-poster.jpg";
-      // Signature beat: crossfade 2018 song into RHLM II 2026 song mid-crossing!
-      playTrack(DATA.audio.era2Primary.url, { volume: 0.48, fadeMs: 2200 });
-      setCaption({
-        eyebrow: "El Arco · 2018 → 2026",
-        title: "Eight Years, One Vow",
-        note: "The cold blue of Carolina gives way to gold.",
-        links: [{ label: "Continue to 2026", onClick: () => go("mirror") }]
-      });
-      swapVideo("assets/video/arch-cross.mp4", {
-        loop: false,
-        poster: plate.src,
-        onEnded: () => go("mirror")
-      });
-      state.cutsceneTimer = setTimeout(() => {
-        if (state.scene === "arch-cross") go("mirror");
-      }, 7900);
-      return;
-    }
+      backBtn.hidden = false;
+      backBtn.textContent = "← La Calle";
+      backBtn.onclick = () => go("la-calle", { fromBack: true });
+      plate.src = "assets/plates/arch-front-2018.jpg";
+      swapVideo(null);
+      // Crossfade into Real Hasta La Muerte II (2026) as you face the monumental arch
+      playTrack(DATA.audio.era2Primary.url, { volume: 0.48, fadeMs: 1800 });
 
-    if (sceneName === "mirror") {
-      backBtn.hidden = true;
-      plate.src = "assets/plates/mirror-nod-poster.jpg";
-      // Mirror moment: no words — quiet acknowledgment across eight years
+      addHotspot({
+        x: 0.34, y: 0.30, w: 0.32, h: 0.62,
+        label: "Enter El Patio de Oro →",
+        bx: 0.50, by: 0.62,
+        onClick: () => go("era-2")
+      });
+
       setCaption({
-        eyebrow: "2026 · The Other Side",
-        title: "",
-        note: "",
-        links: [{ label: "Step into Era II →", onClick: () => go("era-2") }]
+        eyebrow: "El Arco · Real Hasta la Muerte 2 · 2018 → 2026",
+        title: "Eight Years, One Vow",
+        note: "The cold cobalt of 2018 Carolina opens straight into the gold of El Patio de Oro — boutique, studio, RHLM II sessions, and his Cybertruck waiting inside.",
+        links: [
+          { label: "Walk Through into El Patio →", onClick: () => go("era-2") },
+          { label: "← Back to 2018 Street", onClick: () => go("la-calle", { fromBack: true }) }
+        ]
       });
-      swapVideo("assets/video/mirror-nod.mp4", {
-        loop: false,
-        poster: plate.src,
-        onEnded: () => go("era-2")
-      });
-      state.cutsceneTimer = setTimeout(() => {
-        if (state.scene === "mirror") go("era-2");
-      }, 5600);
+      showHint("arch-cross", "Click through the golden archway into El Patio de Oro");
       return;
     }
 
     if (sceneName === "era-2") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Return to 2018";
-      backBtn.onclick = () => go("la-calle");
-      plate.src = "assets/plates/era2-courtyard-loop-poster.jpg";
-      swapVideo("assets/video/era2-courtyard-loop.mp4", { loop: true, poster: plate.src });
+      backBtn.textContent = "← El Arco";
+      backBtn.onclick = () => go("arch-cross", { fromBack: true });
+      // Parked photoreal Cybertruck courtyard still — zero looping car
+      plate.src = "assets/plates/era2-courtyard-cybertruck.jpg";
+      swapVideo(null);
       playTrack(DATA.audio.era2Primary.url, { volume: 0.42 });
 
-      addHotspot({ x: 0.02, y: 0.16, w: 0.23, h: 0.58, label: "La Boutique RHLM", signed: true, onClick: () => go("la-boutique") });
-      addHotspot({ x: 0.33, y: 0.22, w: 0.16, h: 0.48, label: "El Estudio", signed: true, onClick: () => go("el-estudio") });
-      addHotspot({ x: 0.54, y: 0.27, w: 0.17, h: 0.42, label: "La Mesa de los Reales", signed: true, onClick: () => go("la-mesa") });
-      addHotspot({ x: 0.74, y: 0.32, w: 0.11, h: 0.30, label: "El Mural", signed: true, onClick: () => go("el-mural") });
-      addHotspot({ x: 0.69, y: 0.56, w: 0.27, h: 0.24, label: "White Bugatti · Finale", bx: 0.905, by: 0.60, labelAlign: "end", onClick: () => go("finale") });
+      addHotspot({ x: 0.02, y: 0.14, w: 0.23, h: 0.60, label: "Real Hasta la Muerte Boutique", signed: true, onClick: () => go("la-boutique") });
+      addHotspot({ x: 0.33, y: 0.21, w: 0.16, h: 0.50, label: "El Estudio", signed: true, onClick: () => go("el-estudio") });
+      addHotspot({ x: 0.54, y: 0.26, w: 0.17, h: 0.42, label: "RHLM II · Sessions", signed: true, onClick: () => go("rhlm2-sessions") });
+      addHotspot({ x: 0.75, y: 0.06, w: 0.17, h: 0.44, label: "El Arco · 2018 → 2026", bx: 0.825, by: 0.34, onClick: () => go("arch-cross") });
+      addHotspot({ x: 0.61, y: 0.50, w: 0.36, h: 0.34, label: "Tesla Cybertruck · Finale", bx: 0.88, by: 0.62, labelAlign: "end", onClick: () => go("finale") });
 
       setCaption({
         eyebrow: "Era II · Real Hasta La Muerte II · 2026",
         title: "El Patio de Oro",
-        note: "Same island, eight years later. Every doorway holds what the promise built — the boutique, the studio, the inner circle, the legacy wall, and the white Bugatti waiting at the curb.",
+        note: "Same island, eight years later. Every doorway around El Arco holds what the vow built — the boutique, the studio, the RHLM II sessions, and his Cybertruck parked at the curb.",
         links: [
-          { label: "La Boutique RHLM", onClick: () => go("la-boutique") },
+          { label: "RHLM Boutique", onClick: () => go("la-boutique") },
           { label: "El Estudio", onClick: () => go("el-estudio") },
-          { label: "La Mesa de los Reales", onClick: () => go("la-mesa") },
-          { label: "El Mural", onClick: () => go("el-mural") },
-          { label: "Finale · Bugatti", onClick: () => go("finale") }
+          { label: "RHLM II Sessions", onClick: () => go("rhlm2-sessions") },
+          { label: "Cybertruck Finale", onClick: () => go("finale") }
         ]
       });
-      showHint("era-2", isMobile() ? "Swipe across courtyard · Tap any lit sign" : "Enter any storefront or step to the white Bugatti");
+      showHint("era-2", isMobile() ? "Swipe across courtyard · Tap any doorway or the Cybertruck" : "Enter any storefront, step through El Arco, or tap the Cybertruck");
       return;
     }
 
     if (sceneName === "la-boutique") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Back";
-      backBtn.onclick = () => go("era-2");
+      backBtn.textContent = "← Courtyard";
+      backBtn.onclick = () => go("era-2", { fromBack: true });
       viewAllBtn.hidden = false;
       plate.src = "assets/plates/era2-boutique-rail.jpg";
       swapVideo(null);
@@ -574,10 +613,10 @@
 
     if (sceneName === "el-estudio") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Back";
-      backBtn.onclick = () => go("era-2");
-      plate.src = "assets/plates/studio-anuel-loop-poster.jpg";
-      swapVideo("assets/video/studio-anuel-loop.mp4", { loop: true, poster: plate.src });
+      backBtn.textContent = "← Courtyard";
+      backBtn.onclick = () => go("era-2", { fromBack: true });
+      plate.src = "assets/plates/studio-plaques.jpg";
+      swapVideo(null);
       playTrack(DATA.audio.era2Studio.url, { volume: 0.44 });
 
       DATA.studioEchoes.forEach((echo) => {
@@ -588,9 +627,16 @@
           by: echo.beacon ? echo.beacon[1] : undefined,
           labelAbove: !echo.labelBelow,
           labelLift: echo.id === "echo-mic",
-          labelPlaque: echo.id === "echo-plaque",
+          labelPlaque: !!echo.isPlaque,
           onClick: () => {
-            setCaption({ eyebrow: echo.eyebrow, title: echo.title, note: echo.note });
+            setCaption({
+              eyebrow: echo.eyebrow,
+              title: echo.title,
+              note: echo.note,
+              links: [
+                { label: "← Back to Courtyard", onClick: () => go("era-2", { fromBack: true }) }
+              ]
+            });
           }
         });
       });
@@ -598,97 +644,81 @@
       setCaption({
         eyebrow: "Era II · El Estudio · 2026",
         title: "Still Working",
-        note: "The prison phone is now a chrome Neumann condenser. The release-day CD is now a No. 1 Billboard plaque on walnut wood. Tap the mic, the plaque, or Anuel."
+        note: "The prison phone is now a Neumann condenser. Behind him hang verified RIAA Multi-Platinum certifications and his fifth No. 1 Billboard Top Latin Albums plaque. Tap any plaque or the mic."
       });
-      showHint("el-estudio", "Tap the studio mic or the #1 plaque to see the 2018 echo");
+      showHint("el-estudio", "Tap any RIAA plaque, the mic, or Anuel to inspect");
       return;
     }
 
-    if (sceneName === "la-mesa") {
+    if (sceneName === "rhlm2-sessions") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Back";
-      backBtn.onclick = () => go("era-2");
-      plate.src = "assets/plates/mesa-circle-loop-poster.jpg";
-      swapVideo("assets/video/mesa-circle-loop.mp4", { loop: true, poster: plate.src });
-      playTrack(DATA.audio.era2Primary.url, { volume: 0.36 });
+      backBtn.textContent = "← Courtyard";
+      backBtn.onclick = () => go("era-2", { fromBack: true });
+      plate.src = "assets/plates/rhlm2-sessions.jpg";
+      swapVideo(null);
+      playTrack(DATA.audio.era2Primary.url, { volume: 0.38 });
 
-      CREW.forEach((member) => {
+      CREW.forEach((station) => {
         addHotspot({
-          x: member.hit.x, y: member.hit.y, w: member.hit.w, h: member.hit.h,
-          label: member.name,
+          x: station.hit.x, y: station.hit.y, w: station.hit.w, h: station.hit.h,
+          label: station.name,
           onClick: () => {
-            centerPlateX(member.headX);
+            centerPlateX(station.headX);
+            if (station.trackKey && DATA.audio[station.trackKey]) {
+              playTrack(DATA.audio[station.trackKey].url, { volume: 0.42, fadeMs: 900 });
+            }
             setCaption({
-              eyebrow: member.slotLabel,
-              title: member.name,
-              note: member.role + " — " + member.note
+              eyebrow: station.slotLabel,
+              title: station.name,
+              note: station.role + " — " + station.note,
+              links: [
+                { label: "← Back to Courtyard", onClick: () => go("era-2", { fromBack: true }) }
+              ]
             });
           }
         });
       });
 
       setCaption({
-        eyebrow: "Era II · La Mesa de los Reales",
-        title: "The Inner Circle",
-        note: "Four stations in living motion — turntables, keys, masters, and brotherhood. Tap anyone to step closer."
+        eyebrow: "Era II · Real Hasta La Muerte II · 23 Tracks",
+        title: "RHLM II · The Sessions",
+        note: "Inside the listening room for his No. 1 album — featuring Ovy On The Drums, Blessd, Wisin, Fuerza Regida, De La Rose, ROA, Haze, Chris Jedi, Chencho Corleone, and Ñengo Flow. Tap any station.",
+        links: [
+          { label: "Production Decks", onClick: () => { centerPlateX(CREW[0].headX); setCaption({ eyebrow: CREW[0].slotLabel, title: CREW[0].name, note: CREW[0].role + " — " + CREW[0].note }); } },
+          { label: "Guitars & Synths", onClick: () => { centerPlateX(CREW[1].headX); setCaption({ eyebrow: CREW[1].slotLabel, title: CREW[1].name, note: CREW[1].role + " — " + CREW[1].note }); } },
+          { label: "Blessd & Wisin", onClick: () => { centerPlateX(CREW[2].headX); setCaption({ eyebrow: CREW[2].slotLabel, title: CREW[2].name, note: CREW[2].role + " — " + CREW[2].note }); } },
+          { label: "Island Royalty", onClick: () => { centerPlateX(CREW[3].headX); setCaption({ eyebrow: CREW[3].slotLabel, title: CREW[3].name, note: CREW[3].role + " — " + CREW[3].note }); } }
+        ]
       });
-      showHint("la-mesa", "Tap any person at their station to center and inspect");
-      return;
-    }
-
-    if (sceneName === "el-mural") {
-      backBtn.hidden = false;
-      backBtn.textContent = "← Back";
-      backBtn.onclick = () => go("era-2");
-      plate.src = "assets/plates/era2-mural.jpg";
-      swapVideo(null);
-      playTrack(DATA.audio.era2Finale.url, { volume: 0.38 });
-
-      DATA.muralChapters.forEach((ch) => {
-        addHotspot({
-          x: ch.hit.x, y: ch.hit.y, w: ch.hit.w, h: ch.hit.h,
-          label: ch.title,
-          onClick: () => {
-            centerPlateX(ch.focusX);
-            setCaption({ eyebrow: ch.eyebrow, title: ch.title, note: ch.note });
-          }
-        });
-      });
-
-      setCaption({
-        eyebrow: "Era II · El Mural · Legacy Wall",
-        title: "Everything He Lived",
-        note: "Drag along the wall or tap any symbol — Puerto Rico, El Arco, the Tree of Life, the Bible and lyric book, and the Double-A arrival."
-      });
-      showHint("el-mural", "Drag across the mural or tap any chapter");
+      showHint("rhlm2-sessions", "Tap any studio station to inspect verified RHLM II collaborators");
       return;
     }
 
     if (sceneName === "finale") {
       backBtn.hidden = false;
-      backBtn.textContent = "← Back";
-      backBtn.onclick = () => go("era-2");
-      plate.src = "assets/plates/finale-bugatti-poster.jpg";
+      backBtn.textContent = "← Courtyard";
+      backBtn.onclick = () => go("era-2", { fromBack: true });
+      // Parked photoreal Tesla Cybertruck still — zero looping video
+      plate.src = "assets/plates/finale-cybertruck.jpg";
+      swapVideo(null);
       playTrack(DATA.audio.era2Finale.url, { volume: 0.48 });
       setCaption({
         eyebrow: "El Garaje · 2026",
         title: "The Promise Kept",
-        note: "The white Bugatti Veyron pulls out into the golden Carolina night.",
-        links: [{ label: "End Card →", onClick: () => go("end-card") }]
+        note: "Eight years from the prison payphone to the stainless-steel Cybertruck parked outside his own courtyard — Real Hasta la Muerte II at No. 1.",
+        links: [
+          { label: "End Card →", onClick: () => go("end-card") },
+          { label: "← Back to Courtyard", onClick: () => go("era-2", { fromBack: true }) }
+        ]
       });
-      swapVideo("assets/video/finale-bugatti.mp4", {
-        loop: false,
-        poster: plate.src,
-        onEnded: () => go("end-card")
-      });
-      state.cutsceneTimer = setTimeout(() => {
-        if (state.scene === "finale") go("end-card");
-      }, 6800);
+      showHint("finale", "Step to the End Card or return to El Patio de Oro");
       return;
     }
 
     if (sceneName === "end-card") {
-      backBtn.hidden = true;
+      backBtn.hidden = false;
+      backBtn.textContent = "← Courtyard";
+      backBtn.onclick = () => go("era-2", { fromBack: true });
       plate.src = "assets/plates/end-card-bg.jpg";
       swapVideo(null);
       setCaption(null);
@@ -699,10 +729,23 @@
   /* -------------------- Cold Open Receiver Interaction -------------------- */
   let phoneDrag = null;
   function answerPhone() {
+    if (state.bridgeTimer) return;
     state.audioUnlocked = true;
     phonePrompt.textContent = "Connected · Real Hasta la Muerte (2018)";
-    playTrack(DATA.audio.era1Primary.url, { volume: 0.45, fadeMs: 600 });
-    setTimeout(() => go("la-calle"), 950);
+    // Crossfade straight into 2018 Quiere Beber as the receiver lifts
+    playTrack(DATA.audio.era1Primary.url, { volume: 0.46, fadeMs: 900 });
+    // Subtle zoom pull into the receiver + short cinematic title bridge straight onto 2018 Carolina street
+    state.zoom = 1.08;
+    applyTransform();
+    coldOpenUI.classList.add("is-hidden");
+    if (phoneBridge) {
+      phoneBridge.classList.add("is-active");
+      phoneBridge.setAttribute("aria-hidden", "false");
+    }
+    state.bridgeTimer = setTimeout(() => {
+      state.bridgeTimer = null;
+      go("la-calle");
+    }, 2050);
   }
 
   phoneHandle.addEventListener("pointerdown", (e) => {
@@ -726,10 +769,18 @@
   phoneHandle.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") answerPhone();
   });
-  skipIntroBtn.addEventListener("click", () => {
-    state.audioUnlocked = true;
-    go("la-calle");
-  });
+  if (skipArchBtn) {
+    skipArchBtn.addEventListener("click", () => {
+      state.audioUnlocked = true;
+      go("arch-cross");
+    });
+  }
+  if (skipHubBtn) {
+    skipHubBtn.addEventListener("click", () => {
+      state.audioUnlocked = true;
+      go("era-2");
+    });
+  }
 
   /* -------------------- End Card Buttons -------------------- */
   playRhlm2Btn.addEventListener("click", () => {
@@ -739,13 +790,10 @@
     playTrack(DATA.audio.era2Primary.url, { volume: 0.52, fadeMs: 600 });
     playRhlm2Btn.textContent = "♫ Playing · Neblina (RHLM II)";
   });
-  replayWorldBtn.addEventListener("click", () => go("la-calle"));
+  replayWorldBtn.addEventListener("click", () => go("era-2"));
 
   /* -------------------- Room Dialog (Bottom-Right Monogram) -------------------- */
-  monogramBtn.addEventListener("click", () => {
-    roomDialog.classList.add("is-open");
-    roomDialog.setAttribute("aria-hidden", "false");
-  });
+  monogramBtn.addEventListener("click", openRoomDialog);
   function closeDialog() {
     roomDialog.classList.remove("is-open");
     roomDialog.setAttribute("aria-hidden", "true");

@@ -33,8 +33,8 @@ window.EL_ARCO_DATA = {
       id: "rhlm-2018",
       title: "Real Hasta la Muerte",
       year: "2018",
-      eyebrow: "Era I · Release Day · July 17, 2018",
-      note: "Recorded in fragments while fighting for his freedom and released the day he walked out. Debuted at No. 1 on Billboard Top Latin Albums — fans lined up around the block before he was even free.",
+      eyebrow: "Era I · RIAA 6× Platinum (Latin) · July 17, 2018",
+      note: "Recorded in fragments while fighting for his freedom and released the day he walked out. Debuted at No. 1 on Billboard Top Latin Albums.",
       cover: "assets/covers/rhlm-2018.jpg",
       preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/0c/0e/59/0c0e59bc-0e96-acaa-ca07-e88bba25fb13/mzaf_2641581125909041582.plus.aac.p.m4a",
       trackLabel: "Quiere Beber (30s preview)"
@@ -43,8 +43,8 @@ window.EL_ARCO_DATA = {
       id: "emmanuel-2020",
       title: "Emmanuel",
       year: "2020",
-      eyebrow: "Chapter II · May 29, 2020",
-      note: "His 22-track sophomore opus bearing his given name. Returned straight to No. 1 on Top Latin Albums and proved the movement was built for arenas worldwide.",
+      eyebrow: "Chapter II · RIAA 6× Platinum (Latin) · May 29, 2020",
+      note: "His 22-track sophomore opus bearing his given name. Debuted at No. 1 on Top Latin Albums and No. 8 on the Billboard 200.",
       cover: "assets/covers/emmanuel-2020.jpg",
       preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/76/1f/01/761f0120-e4b8-f69b-1110-b1327ba6e239/mzaf_14603573160528572071.plus.aac.p.m4a",
       trackLabel: "Pensando en Ti (30s preview)"
@@ -53,7 +53,7 @@ window.EL_ARCO_DATA = {
       id: "los-dioses-2021",
       title: "Los Dioses",
       year: "2021",
-      eyebrow: "Chapter III · January 22, 2021",
+      eyebrow: "Chapter III · No. 1 Top Latin Albums · Jan 22, 2021",
       note: "Collaborative No. 1 album with Ozuna — two Puerto Rican icons uniting at the top of the Latin charts.",
       cover: "assets/covers/los-dioses-2021.jpg",
       preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/57/dd/70/57dd70b9-5cf1-3ddf-eb38-b9a22869822b/mzaf_3852569926565022404.plus.aac.p.m4a",
@@ -63,7 +63,7 @@ window.EL_ARCO_DATA = {
       id: "llnm-2021",
       title: "Las Leyendas Nunca Mueren",
       year: "2021",
-      eyebrow: "Chapter IV · November 26, 2021",
+      eyebrow: "Chapter IV · RIAA 4× Platinum (Latin) · Nov 26, 2021",
       note: "Released on his birthday. Two weeks at No. 1 on Top Latin Albums — a tribute to perseverance and the icons who shaped him.",
       cover: "assets/covers/llnm-2021.jpg",
       preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/df/43/f6/df43f6fd-a192-1179-daef-24a3a4b4232b/mzaf_1651165696788398788.plus.aac.p.m4a",
@@ -73,7 +73,7 @@ window.EL_ARCO_DATA = {
       id: "llnm2-2022",
       title: "LLNM2",
       year: "2022",
-      eyebrow: "Chapter V · December 9, 2022",
+      eyebrow: "Chapter V · RIAA 3× Platinum (Latin) · Dec 9, 2022",
       note: "33 tracks spanning raw Puerto Rican trap to global collaborations — cementing his catalog across an entire generation.",
       cover: "assets/covers/llnm2-2022.jpg",
       preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/12/04/e5/1204e56b-750a-298c-a00c-c72e5e59c4cb/mzaf_5694618383158464637.plus.aac.p.m4a",
@@ -84,7 +84,7 @@ window.EL_ARCO_DATA = {
       title: "Real Hasta La Muerte II",
       year: "2026",
       eyebrow: "Era II · No. 1 Top Latin Albums · Nov 26, 2026",
-      note: "Dropped on his 34th birthday, eight years after the original. Vaulted to No. 1 on Billboard Top Latin Albums with 18 songs on Hot Latin Songs — his fifth No. 1 and first in five years.",
+      note: "23 tracks dropped on his 34th birthday, eight years after the original. Vaulted to No. 1 on Billboard Top Latin Albums — his fifth No. 1.",
       cover: "assets/covers/rhlm2-2026.jpg",
       preview: "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/f0/9b/38/f09b38d0-9df6-d1f8-3f68-731acd78c896/mzaf_13536921287686988022.plus.aac.p.m4a",
       trackLabel: "Neblina (30s preview)"
@@ -106,7 +106,6 @@ window.EL_ARCO_DATA = {
       [0.865, 1.000],
       [0.258, 1.000]
     ],
-    /* 5 sleeves seated front-to-back in perspective inside the wooden crate */
     slotsDesktop: [
       { quad: [[0.478, 0.355], [0.788, 0.398], [0.780, 0.650], [0.474, 0.590]] },
       { quad: [[0.440, 0.388], [0.758, 0.442], [0.748, 0.698], [0.436, 0.628]] },
@@ -186,73 +185,62 @@ window.EL_ARCO_DATA = {
     }
   ],
 
-  muralChapters: [
-    {
-      id: "mural-pr",
-      eyebrow: "Chapter I · Roots",
-      title: "Carolina, Puerto Rico",
-      note: "The flag that never left his shoulders. Every verse, every melody, and every crowd chant carries the island's cadence.",
-      focusX: 0.24,
-      hit: { x: 0.16, y: 0.20, w: 0.16, h: 0.56 }
-    },
-    {
-      id: "mural-arch",
-      eyebrow: "Chapter II · The Threshold",
-      title: "El Arco",
-      note: "The carved stone arch standing between who he was in 2018 and the man walking through in 2026 — the same vow, eight years apart.",
-      focusX: 0.34,
-      hit: { x: 0.26, y: 0.12, w: 0.14, h: 0.60 }
-    },
-    {
-      id: "mural-tree",
-      eyebrow: "Chapter III · Renewal",
-      title: "Tree of Life & Doves",
-      note: "Growth after adversity. White doves and golden branches rising from the roots — freedom turned into longevity.",
-      focusX: 0.50,
-      hit: { x: 0.40, y: 0.12, w: 0.22, h: 0.46 }
-    },
-    {
-      id: "mural-bible",
-      eyebrow: "Chapter IV · The Word",
-      title: "Faith & The Lyric Notebook",
-      note: "Open scripture beside handwritten verses — discipline, gratitude, and the voice that carried an album from inside a cell to No. 1.",
-      focusX: 0.52,
-      hit: { x: 0.41, y: 0.54, w: 0.26, h: 0.24 }
-    },
-    {
-      id: "mural-legacy",
-      eyebrow: "Chapter V · Arrival",
-      title: "The Jet, The Fleet & Doble A",
-      note: "Five Billboard No. 1 albums, an independent empire, and the Real Hasta la Muerte movement stepping into 2027.",
-      focusX: 0.78,
-      hit: { x: 0.68, y: 0.24, w: 0.22, h: 0.54 }
-    }
-  ],
-
+  /* Verified RIAA Latin certifications & Billboard honors on the studio wall */
   studioEchoes: [
+    {
+      id: "plaque-rhlm1",
+      eyebrow: "RIAA Certified · Nov 19, 2021",
+      title: "Real Hasta la Muerte — 6× Platinum (Latin)",
+      note: "His 2018 debut album went straight to No. 1 on Billboard Top Latin Albums and earned 6× Multi-Platinum (Latin) from the RIAA.",
+      hit: { x: 0.11, y: 0.01, w: 0.155, h: 0.31 },
+      beacon: [0.188, 0.28],
+      labelBelow: true,
+      isPlaque: true
+    },
+    {
+      id: "plaque-emmanuel",
+      eyebrow: "RIAA Certified · Aug 4, 2020",
+      title: "Emmanuel — 6× Platinum (Latin)",
+      note: "Debuted at No. 1 on Top Latin Albums and No. 8 on the Billboard 200. Certified 6× Platinum (Latin) alongside 4× Platinum 'Las Leyendas Nunca Mueren' and 3× Platinum 'LLNM2'.",
+      hit: { x: 0.28, y: 0.03, w: 0.145, h: 0.30 },
+      beacon: [0.352, 0.29],
+      labelBelow: true,
+      isPlaque: true
+    },
+    {
+      id: "plaque-amanece",
+      eyebrow: "RIAA Certified Single · Track 19 on RHLM II",
+      title: "“Amanece” (with Haze) — 13× Platinum (Latin)",
+      note: "Thirteen-times RIAA Platinum (Latin) — joined by RIAA Diamond (Latin) 'Medusa' and five 2019 Latin American Music Award wins including Artist of the Year.",
+      hit: { x: 0.11, y: 0.34, w: 0.155, h: 0.30 },
+      beacon: [0.188, 0.59],
+      labelBelow: true,
+      isPlaque: true
+    },
+    {
+      id: "plaque-rhlm2",
+      eyebrow: "Billboard Top Latin Albums · Dec 2026",
+      title: "#1 Top Latin Albums — Real Hasta La Muerte II",
+      note: "Released Nov 26, 2026 (23 tracks). Vaulted straight to No. 1 on Billboard Top Latin Albums — his fifth chart-topper and first in five years.",
+      hit: { x: 0.28, y: 0.35, w: 0.145, h: 0.29 },
+      beacon: [0.352, 0.60],
+      labelBelow: true,
+      isPlaque: true
+    },
     {
       id: "echo-mic",
       eyebrow: "Echo Object · 2018 → 2026",
       title: "From Prison Phone to Neumann Mic",
       note: "In 2018 he recorded verses over a collect phone line. Today his voice cuts straight through a vintage tube condenser in a private sanctuary.",
-      hit: { x: 0.42, y: 0.40, w: 0.15, h: 0.42 },
+      hit: { x: 0.43, y: 0.40, w: 0.13, h: 0.42 },
       beacon: [0.495, 0.50]
-    },
-    {
-      id: "echo-plaque",
-      eyebrow: "Echo Object · Crate CD → No. 1 Wall",
-      title: "#1 Top Latin Albums — RHLM II",
-      note: "Vaulted to No. 1 on Billboard Top Latin Albums on December 12, 2026 with 18 songs on Hot Latin Songs — his fifth chart-topper and first in five years.",
-      hit: { x: 0.10, y: 0.04, w: 0.31, h: 0.62 },
-      beacon: [0.255, 0.615],
-      labelBelow: true
     },
     {
       id: "echo-anuel",
       eyebrow: "El Estudio · Live Session",
       title: "Anuel AA at the Console",
-      note: "Released on his 34th birthday, Real Hasta La Muerte II proves the craftsman is still hungry, still recording late into the night.",
-      hit: { x: 0.54, y: 0.05, w: 0.38, h: 0.85 },
+      note: "Eight years after the original, Real Hasta La Muerte II proves the craftsman is still hungry, still recording late into the night.",
+      hit: { x: 0.57, y: 0.05, w: 0.35, h: 0.85 },
       beacon: [0.875, 0.66]
     }
   ]
