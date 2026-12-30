@@ -862,7 +862,7 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
 /* Desktop boutique: drop the copy so the title clears the leftmost hoodie hem */
 @media (min-width: 761px) {
   #stage[data-scene="la-boutique"] #caption {
-    bottom: max(3.2%, 28px);
+    bottom: 12px;
   }
 }
 
@@ -885,4 +885,12 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
     bottom: 168px;
   }
 
+}
+
+/* Desktop boutique hint sits under the top chrome so the lowered caption stays clear */
+@media (min-width: 761px) {
+  #stage[data-scene="la-boutique"] #hint {
+    top: 22px;
+    bottom: auto;
+  }
 }
