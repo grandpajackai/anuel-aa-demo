@@ -148,76 +148,49 @@ window.EL_ARCO_DATA = {
 
   merch: [
     {
-      handle: "rhlm2-hoodie-obsidian",
-      title: "RHLM II Heavyweight Hoodie",
-      eyebrow: "Era II · Flagship Piece · $185",
-      note: "520gsm obsidian brushed French terry with antique-gold gothic chest embroidery. The 2018 street hoodie reborn as luxury housewear.",
-      img: "assets/merch-hanging/rhlm2-hoodie-obsidian.webp",
-      shopUrl: "https://www.amazon.com/Anuel-AA-Unisex-Official-Dateback/dp/B0FRB3Q7YR",
-      shopLabel: "Shop Official RHLM2 Hoodie ↗"
+      handle: "rhlm2-tour-black-dateback-hoodie",
+      title: "RHLM2 Tour Black Dateback Hoodie",
+      eyebrow: "Official Amazon Exclusive · RHLM2 Tour · $85",
+      note: "Official Anuel AA Real Hasta La Muerte 2 Tour black midweight pullover hoodie with left-chest RHLM2 portrait graphic and tour dateback print.",
+      img: "assets/merch-hanging/rhlm2-black-hoodie.webp",
+      shopUrl: "https://www.amazon.com/Anuel-Official-Merch-Dateback-Hoodie/dp/B0FPDSBF1F",
+      shopLabel: "Shop Black Dateback Hoodie · $85 ↗"
     },
     {
-      handle: "el-arco-tee-washed",
-      title: "El Arco Monumental Tee",
-      eyebrow: "Era II · Capsule · $75",
-      note: "Vintage pigment-washed charcoal boxy cotton featuring the carved stone arch and Real Hasta la Muerte emblem in distressed gold.",
-      img: "assets/merch-hanging/el-arco-tee-washed.webp",
+      handle: "rhlm2-tour-grey-dateback-hoodie",
+      title: "RHLM2 Tour Grey Honor Society Hoodie",
+      eyebrow: "Official Amazon Exclusive · RHLM2 Tour · $85",
+      note: "Official Anuel AA Real Hasta La Muerte 2 Tour heather-grey hoodie featuring the front RHLM2 Honor Society graphic and Hasta La Muerte 2 tour dates on the back.",
+      img: "assets/merch-hanging/rhlm2-grey-hoodie.webp",
+      shopUrl: "https://www.amazon.com/Anuel-AA-Unisex-Official-Dateback/dp/B0FRB3Q7YR",
+      shopLabel: "Shop Grey Dateback Hoodie · $85 ↗"
+    },
+    {
+      handle: "rhlm2-tour-black-dateback-tee",
+      title: "RHLM2 Tour Black Dateback T-Shirt",
+      eyebrow: "Official Amazon Exclusive · RHLM2 Tour · $45",
+      note: "Official 100% cotton black tour tee with left-chest RHLM2 portrait print and Real Hasta La Muerte 2 tour dates along the back.",
+      img: "assets/merch-hanging/rhlm2-black-tee.webp",
       shopUrl: "https://www.amazon.com/Anuel-Official-Merch-Dateback-T-Shirt/dp/B0FRB6L7DK",
-      shopLabel: "Shop Official RHLM2 Tour Tee ↗"
+      shopLabel: "Shop Black Dateback Tee · $45 ↗"
     },
     {
-      handle: "archive-2018-hoodie-cobalt",
-      title: "2018 Archive Cobalt Hoodie",
-      eyebrow: "Era I · Heritage Reissue · $165",
-      note: "Dyed in the exact electric cobalt blue of the 2018 debut cover, finished with silver-white Real Hasta la Muerte 2018 script.",
-      img: "assets/merch-hanging/archive-2018-hoodie-cobalt.webp",
-      shopUrl: "https://www.amazon.com/Anuel-AA-Unisex-Official-Dateback/dp/B0FRB3Q7YR",
-      shopLabel: "Shop Official RHLM2 Hoodie ↗"
+      handle: "rhlm2-tour-grey-dateback-tee",
+      title: "RHLM2 Tour Grey Honor Society T-Shirt",
+      eyebrow: "Official Amazon Exclusive · RHLM2 Tour · $45",
+      note: "Official heather-grey tour t-shirt stamped with the RHLM2 Honor Society chest crest and official tour dateback print.",
+      img: "assets/merch-hanging/rhlm2-grey-tee.webp",
+      shopUrl: "https://music.amazon.com/merch/artists/B00XV6QBPI/items/B0FPDTGPNS",
+      shopLabel: "Shop Grey Dateback Tee · $45 ↗"
     },
     {
-      handle: "doble-a-varsity-jacket",
-      title: "Doble A Leather-Sleeve Varsity",
-      eyebrow: "Limited Edition · $420",
-      note: "Melton wool body with full-grain cream leather sleeves and chenille gold Double-A chest emblem. Tailored for the 2026 era.",
-      img: "assets/merch-hanging/doble-a-varsity-jacket.webp",
-      shopUrl: "https://music.amazon.com/merch/artists/B00XV6QBPI",
-      shopLabel: "Shop Official Anuel AA Store ↗"
-    },
-    {
-      handle: "carolina-tour-longsleeve",
-      title: "Carolina 2018—2026 Longsleeve",
-      eyebrow: "Heritage Capsule · $95",
-      note: "Heavyweight warm-bone jersey stamped with the Carolina architectural crest and eight-year timeline along both sleeves.",
-      img: "assets/merch-hanging/carolina-tour-longsleeve.webp",
-      shopUrl: "https://www.amazon.com/Anuel-Official-Merch-Dateback-T-Shirt/dp/B0FRB6L7DK",
-      shopLabel: "Shop Official RHLM2 Tour Tee ↗"
-    },
-    {
-      handle: "rhlm-crest-crewneck-espresso",
-      title: "RHLM Laurel Crest Crewneck",
-      eyebrow: "Atelier Line · $145",
-      note: "Deep espresso heavyweight fleece with champagne-gold laurel embroidery — understated luxury worn offstage and in the studio.",
-      img: "assets/merch-hanging/rhlm-crest-crewneck-espresso.webp",
-      shopUrl: "https://www.amazon.com/Anuel-AA-Unisex-Official-Dateback/dp/B0FRB3Q7YR",
-      shopLabel: "Shop Official RHLM2 Merch ↗"
-    },
-    {
-      handle: "leyenda-tee-burgundy",
-      title: "La Leyenda Serif Tee",
-      eyebrow: "Core Collection · $70",
-      note: "Oxblood-burgundy combed cotton cut with dropped shoulders and clean gold editorial serif lettering across the chest.",
-      img: "assets/merch-hanging/leyenda-tee-burgundy.webp",
+      handle: "rhlm2-blessd-official-tee",
+      title: "Anuel AA x Blessd Official RHLM2 Tee",
+      eyebrow: "Official Amazon Exclusive · RHLM2 Tour · $45",
+      note: "Official black 100% cotton collaboration tee from the RHLM2 Tour featuring the Portate Bonito front graphic and multicolor Anuel AA x Blessd back print.",
+      img: "assets/merch-hanging/rhlm2-blessd-tee.webp",
       shopUrl: "https://www.amazon.com/Anuel-AA-Unisex-Official-T-Shirt/dp/B0FRB4XQ4Y",
-      shopLabel: "Shop Official Anuel AA x Blessd Tee ↗"
-    },
-    {
-      handle: "no1-satin-bomber-gold",
-      title: "No. 1 Championship Satin Bomber",
-      eyebrow: "Commemorative · $310",
-      note: "Split champagne-gold and matte-black duchesse satin bomber honoring five Billboard Top Latin Albums No. 1s.",
-      img: "assets/merch-hanging/no1-satin-bomber-gold.webp",
-      shopUrl: "https://music.amazon.com/merch/artists/B00XV6QBPI",
-      shopLabel: "Shop Official Anuel AA Store ↗"
+      shopLabel: "Shop Anuel AA x Blessd Tee · $45 ↗"
     }
   ],
 

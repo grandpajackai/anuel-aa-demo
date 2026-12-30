@@ -1,64 +1,79 @@
 /*
  * RHLM II · ALBUM SESSIONS — Verified Real Hasta La Muerte II Collaborators & Track DSP Links
  * Released November 26, 2026 · 23 Tracks · #1 Billboard Top Latin Albums
+ * All credits verified against Tidal album credits (adapted via Wikipedia) and live Spotify track IDs.
  */
 window.EL_ARCO_CREW = [
   {
-    id: "session-producers",
-    slotLabel: "RHLM II · Production Decks",
-    name: "Ovy On The Drums · Haze · Mambo Kingz & DJ Luian",
-    role: "“Neblina” (Tr. 3) · “Amanece” (Tr. 19) · “Más Rica Que Ayer” (Tr. 20)",
-    note: "The beatmakers behind the album's signature sonic backbone — from the atmospheric trap of 'Neblina' to the certified anthem AMANECE · 47× PLATINUM (RIAA Latin, Dec 5, 2025).",
-    headX: 0.14,
-    hit: { x: 0.01, y: 0.16, w: 0.23, h: 0.72 },
+    id: "session-ovy",
+    slotLabel: "RHLM II · DJ & Production Decks",
+    name: "Ovy On The Drums",
+    role: "Producer & Featured Artist · “Neblina” (Tr. 3) · “Odio Cuando Te Vas” (Tr. 8) · “Dile” (Tr. 9) · “Deportivo” (Tr. 23)",
+    note: "Credited on Tidal as DJ, Acoustic Guitar & Producer across four RHLM II tracks — including the featured hit ‘Neblina’ and co-writing/producing ‘Deportivo’ with Blessd.",
+    headX: 0.11,
+    hit: { x: 0.01, y: 0.16, w: 0.21, h: 0.72 },
     trackKey: "era2Primary",
     tracks: [
-      { label: "Neblina · Spotify ↗", href: "https://open.spotify.com/track/3DaqQ9fD4CAWrGCN3pWiso" },
-      { label: "Amanece · Spotify ↗", href: "https://open.spotify.com/track/3fV4G0Ane0m5VEBu75OrOK" },
-      { label: "Más Rica Que Ayer · Spotify ↗", href: "https://open.spotify.com/track/5GdnQWNNcRnigj5fB1PMf8" }
+      { label: "Neblina (Tr. 3) · Spotify ↗", href: "https://open.spotify.com/track/3DaqQ9fD4CAWrGCN3pWiso" },
+      { label: "Odio Cuando Te Vas (Tr. 8) · Spotify ↗", href: "https://open.spotify.com/track/47MXyoq9LJivP6rZ3grgDQ" },
+      { label: "Dile (Tr. 9) · Spotify ↗", href: "https://open.spotify.com/track/4WcOIflQdFMDAsjiq0r0Ji" },
+      { label: "Deportivo (Tr. 23) · Spotify ↗", href: "https://open.spotify.com/track/64etXBxW81I4uQLMPRtkLy" }
     ]
   },
   {
-    id: "session-melody",
-    slotLabel: "RHLM II · Guitars & Synths",
-    name: "Fuerza Regida · De La Rose · ROA",
-    role: "“Si Me Matan A Balazos” (Tr. 18) · “Sexo Nama” (Tr. 5) · “Tal Vez Un Ignorante Fui” (Tr. 14)",
-    note: "Cross-genre firepower bridging regional Mexican guitars and Puerto Rico's next wave across the 23-track album.",
-    headX: 0.37,
-    hit: { x: 0.25, y: 0.18, w: 0.24, h: 0.68 },
+    id: "session-fuerza",
+    slotLabel: "RHLM II · Guitars & Regional",
+    name: "Fuerza Regida",
+    role: "Featured Artist & Co-Writer · “Si Me Matan A Balazos” (Tr. 18)",
+    note: "Regional Mexican guitar firepower on Track 18, ‘Si Me Matan A Balazos’ — credited to Fuerza Regida (co-written by Jesús Ortiz Paz).",
+    headX: 0.33,
+    hit: { x: 0.23, y: 0.18, w: 0.17, h: 0.68 },
     trackKey: "era2Finale",
     tracks: [
-      { label: "Si Me Matan A Balazos · Spotify ↗", href: "https://open.spotify.com/track/0ZFqgyfEmewzCT1Bjs9WUZ" },
-      { label: "Sexo Nama · Spotify ↗", href: "https://open.spotify.com/track/0quNm8c3QIzX86qnIXp5in" },
-      { label: "Tal Vez Un Ignorante Fui · Spotify ↗", href: "https://open.spotify.com/track/3rU1WJzA8NNQjwZJGGVfsC" }
+      { label: "Si Me Matan A Balazos (Tr. 18) · Spotify ↗", href: "https://open.spotify.com/track/0ZFqgyfEmewzCT1Bjs9WUZ" }
     ]
   },
   {
-    id: "session-ledger",
-    slotLabel: "RHLM II · Tracklist & Heavyweights",
-    name: "Blessd · Wisin",
-    role: "“Instagram” (Tr. 13) · “Deportivo” (Tr. 23)",
-    note: "Colombia meets Puerto Rico's reggaetón blueprint — two heavyweight collaborations anchoring the No. 1 Billboard Top Latin Albums debut.",
-    headX: 0.63,
-    hit: { x: 0.50, y: 0.34, w: 0.24, h: 0.58 },
-    trackKey: "era2Primary",
-    tracks: [
-      { label: "Instagram · Spotify ↗", href: "https://open.spotify.com/track/0Sm5KZ72No0IxfzkRj9myP" },
-      { label: "Deportivo · Spotify ↗", href: "https://open.spotify.com/track/64etXBxW81I4uQLMPRtkLy" }
-    ]
-  },
-  {
-    id: "session-monitors",
-    slotLabel: "RHLM II · Island Royalty",
-    name: "Chris Jedi · Chencho Corleone · Ñengo Flow",
-    role: "“La Llevo al Cielo” (Tr. 22)",
-    note: "Pure Puerto Rican pedigree dialed in on the studio monitors — closing out the album's celebration of Carolina and island heritage.",
-    headX: 0.87,
-    hit: { x: 0.75, y: 0.16, w: 0.24, h: 0.72 },
+    id: "session-haze",
+    slotLabel: "RHLM II · Keys & Production",
+    name: "Haze (Fino Como El Haze)",
+    role: "Producer & Featured Artist · “Amanece” (Tr. 19) · “¿Qué Nos Pasó?” (Tr. 21)",
+    note: "Sole producer and featured artist on the certified anthem AMANECE · 47× PLATINUM (RIAA Latin, Dec 5, 2025), and producer on Track 21 ‘¿Qué Nos Pasó?’.",
+    headX: 0.47,
+    hit: { x: 0.40, y: 0.20, w: 0.14, h: 0.66 },
     trackKey: "era2Studio",
     tracks: [
-      { label: "La Llevo al Cielo · Spotify ↗", href: "https://open.spotify.com/track/5aDW4FwPP5loE5IB3N5oX9" },
-      { label: "Full RHLM II Album · Spotify ↗", href: "https://open.spotify.com/album/4Gqg391dMB9BA7pPW331Ag" }
+      { label: "Amanece (Tr. 19) · Spotify ↗", href: "https://open.spotify.com/track/3fV4G0Ane0m5VEBu75OrOK" },
+      { label: "¿Qué Nos Pasó? (Tr. 21) · Spotify ↗", href: "https://open.spotify.com/track/0aYryv6IEOsrPac3fckzsz" }
+    ]
+  },
+  {
+    id: "session-mambo-luian",
+    slotLabel: "RHLM II · Writing & Production",
+    name: "Mambo Kingz & DJ Luian",
+    role: "Producers, Writers & Featured Artists · “Más Rica Que Ayer” (Tr. 20)",
+    note: "Hear This Music hitmakers credited as featured artists, songwriters, and producers on Track 20 ‘Más Rica Que Ayer’.",
+    headX: 0.65,
+    hit: { x: 0.54, y: 0.32, w: 0.22, h: 0.60 },
+    trackKey: "era2Primary",
+    tracks: [
+      { label: "Más Rica Que Ayer (Tr. 20) · Spotify ↗", href: "https://open.spotify.com/track/5GdnQWNNcRnigj5fB1PMf8" }
+    ]
+  },
+  {
+    id: "session-chris-jedi",
+    slotLabel: "RHLM II · Studio Monitors & Executive Sound",
+    name: "Chris Jedi",
+    role: "Producer & Featured Artist · “Los Diablos” (Tr. 1) · “Instagram” (Tr. 13) · “Donde Hubo Fuego Cenizas Quedan” (Tr. 17) · “La Llevo al Cielo” (Tr. 22)",
+    note: "Puerto Rican production architect credited on four RHLM II tracks — featured & producer on ‘Los Diablos’ and ‘La Llevo al Cielo’ (with Chencho Corleone & Ñengo Flow), plus producer on ‘Instagram’ (with Blessd & Wisin) and ‘Donde Hubo Fuego Cenizas Quedan’.",
+    headX: 0.87,
+    hit: { x: 0.77, y: 0.16, w: 0.22, h: 0.72 },
+    trackKey: "era2Studio",
+    tracks: [
+      { label: "Los Diablos (Tr. 1) · Spotify ↗", href: "https://open.spotify.com/track/5uEAwz0xd8qsvVmWs5O5nQ" },
+      { label: "Instagram (Tr. 13) · Spotify ↗", href: "https://open.spotify.com/track/0Sm5KZ72No0IxfzkRj9myP" },
+      { label: "Donde Hubo Fuego Cenizas Quedan (Tr. 17) · Spotify ↗", href: "https://open.spotify.com/track/6b8lQ9cGrc8bpGaRcvHrVO" },
+      { label: "La Llevo al Cielo (Tr. 22) · Spotify ↗", href: "https://open.spotify.com/track/5aDW4FwPP5loE5IB3N5oX9" }
     ]
   }
 ];
