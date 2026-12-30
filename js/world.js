@@ -117,6 +117,7 @@
   window.addEventListener("resize", () => {
     layoutFrame();
     if (state.scene === "era-2") centerPlateX(isMobile() ? 0.163 : 0.5);
+    if (state.scene === "la-calle") centerPlateX(isMobile() ? 0.30 : 0.5);
   });
 
   /* -------------------- Era Audio Crossfader -------------------- */
@@ -523,17 +524,20 @@
         glow.setAttribute("aria-hidden", "true");
         worldLayer.appendChild(glow);
 
+        layoutFrame();
+        centerPlateX(isMobile() ? 0.30 : 0.5);
+
         addHotspot({
-          x: 0.01, y: 0.14, w: 0.34, h: 0.68,
+          x: 0.01, y: 0.10, w: 0.29, h: 0.66,
           label: "La Tienda de Discos",
-          bx: 0.15, by: 0.44,
+          bx: 0.145, by: 0.42,
           blue: true,
           onClick: () => go("la-tienda")
         });
         addHotspot({
-          x: 0.40, y: 0.06, w: 0.24, h: 0.48,
+          x: 0.54, y: 0.12, w: 0.23, h: 0.44,
           label: "Walk Through El Arco → 2026",
-          bx: 0.52, by: 0.28,
+          bx: 0.655, by: 0.32,
           onClick: () => walkToArch()
         });
 
@@ -705,27 +709,71 @@
       if (opts && opts.playArrival && !state.arrivalPlayed) {
         state.arrivalPlayed = true;
         let arrived = false;
-        const finishArrival = () => {
+        const skipToHub = () => {
           if (arrived || state.scene !== "era-2") return;
           arrived = true;
+          if (state.cutsceneTimer) { clearTimeout(state.cutsceneTimer); state.cutsceneTimer = null; }
           showCourtyardHub();
         };
-        setCaption({
-          eyebrow: "El Patio de Oro · Arrival · 2026",
-          title: "The Cybertruck Pulls Up",
-          note: "Anuel steps out into the courtyard — head straight into El Estudio or the RHLM II Sessions, or stay in El Patio.",
-          links: [
-            { label: "Skip Arrival →", onClick: finishArrival },
-            { label: "Enter El Estudio →", onClick: () => go("el-estudio") },
-            { label: "Enter RHLM II Sessions →", onClick: () => go("rhlm2-sessions") }
-          ]
-        });
-        swapVideo("assets/video/courtyard-arrival.mp4", {
-          loop: false,
-          poster: plate.src,
-          onEnded: finishArrival
-        });
-        state.cutsceneTimer = setTimeout(finishArrival, 7200);
+        const arrivalShots = [
+          {
+            src: "assets/video/courtyard-arrival-pullup.mp4",
+            poster: "assets/plates/era2-courtyard-cybertruck-full.jpg",
+            maxMs: 5200,
+            eyebrow: "El Patio de Oro · Arrival · 2026",
+            title: "The Cybertruck Pulls Up",
+            note: "Pulling smoothly into the curb outside El Estudio and the RHLM II Sessions."
+          },
+          {
+            src: "assets/video/courtyard-arrival-stepout.mp4",
+            poster: "assets/plates/finale-cybertruck.jpg",
+            maxMs: 5000,
+            eyebrow: "El Patio de Oro · Arrival · 2026",
+            title: "Anuel Steps Out",
+            note: "Black tailored suit, dark shades, stainless steel at the curb."
+          },
+          {
+            src: "assets/video/courtyard-arrival-walkin.mp4",
+            poster: "assets/plates/era2-courtyard-cybertruck-full.jpg",
+            maxMs: 6000,
+            eyebrow: "El Patio de Oro · Entering El Estudio",
+            title: "Walking Into the Studio",
+            note: "The Cybertruck stays parked at the curb as Anuel heads straight into El Estudio."
+          }
+        ];
+        function runArrivalShot(idx) {
+          if (arrived || state.scene !== "era-2") return;
+          if (idx >= arrivalShots.length) {
+            arrived = true;
+            go("el-estudio");
+            return;
+          }
+          const shot = arrivalShots[idx];
+          let advanced = false;
+          const next = () => {
+            if (advanced || arrived || state.scene !== "era-2") return;
+            advanced = true;
+            if (state.cutsceneTimer) { clearTimeout(state.cutsceneTimer); state.cutsceneTimer = null; }
+            runArrivalShot(idx + 1);
+          };
+          setCaption({
+            eyebrow: shot.eyebrow,
+            title: shot.title,
+            note: shot.note,
+            links: [
+              { label: "Skip to Courtyard →", onClick: skipToHub },
+              { label: "Enter El Estudio →", onClick: () => { arrived = true; go("el-estudio"); } },
+              { label: "RHLM II Sessions →", onClick: () => { arrived = true; go("rhlm2-sessions"); } }
+            ]
+          });
+          swapVideo(shot.src, {
+            loop: false,
+            poster: shot.poster,
+            onEnded: next
+          });
+          state.cutsceneTimer = setTimeout(next, shot.maxMs);
+        }
+        runArrivalShot(0);
       } else {
         showCourtyardHub();
       }

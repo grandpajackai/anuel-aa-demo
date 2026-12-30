@@ -1097,10 +1097,10 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
 /* Street arch sign golden shimmer & pulse (plate-registered over REAL HASTA LA MUERTE 2) */
 .arch-sign-glow {
   position: absolute;
-  left: 38%;
-  top: 5.5%;
-  width: 27%;
-  height: 19%;
+  left: 53.5%;
+  top: 13.5%;
+  width: 24%;
+  height: 16%;
   pointer-events: none;
   z-index: 4;
   border-radius: 50%;
