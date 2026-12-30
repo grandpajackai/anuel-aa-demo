@@ -222,7 +222,9 @@
   AnuelWardrobe.prototype.restSlot = function (index, count) {
     const n = count == null ? this.items.length : count;
     if (n <= 1) return 0.5;
-    return 0.06 + (index / (n - 1)) * 0.88;
+    // Keep the original 8-piece rack's hook spacing so fewer pieces still hang packed and overlapping.
+    const step = Math.min(0.88 / (n - 1), 0.88 / 7);
+    return 0.5 + (index - (n - 1) / 2) * step;
   };
 
   AnuelWardrobe.prototype._upload = function (gl, img) {
