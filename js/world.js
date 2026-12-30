@@ -773,6 +773,8 @@
       backBtn.hidden = false;
       const cameFromCourtyard = prev === "era-2";
       backBtn.textContent = cameFromCourtyard ? "← El Patio" : "← La Calle";
+      layoutFrame();
+      centerPlateX(0.5);
       backBtn.onclick = () => go(cameFromCourtyard ? "era-2" : "la-calle", { fromBack: true });
 
       if (opts.fromArchWalk) {
