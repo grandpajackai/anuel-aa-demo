@@ -1097,34 +1097,34 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
 /* Street arch sign golden shimmer & pulse (plate-registered over REAL HASTA LA MUERTE 2) */
 .arch-sign-glow {
   position: absolute;
-  left: 40.5%;
-  top: 7.5%;
-  width: 22%;
-  height: 15.5%;
+  left: 38%;
+  top: 5.5%;
+  width: 27%;
+  height: 19%;
   pointer-events: none;
   z-index: 4;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(255, 214, 128, 0.36) 0%, rgba(255, 188, 72, 0.16) 46%, rgba(255, 180, 60, 0) 76%);
+  background: radial-gradient(ellipse at center, rgba(255, 218, 134, 0.34) 0%, rgba(255, 188, 72, 0.14) 42%, rgba(255, 180, 60, 0) 72%);
+  filter: blur(18px);
   mix-blend-mode: screen;
   animation: archGoldPulse 3.6s ease-in-out infinite;
 }
 .arch-sign-glow::after {
   content: "";
   position: absolute;
-  inset: 10% 4%;
-  background: linear-gradient(105deg, rgba(255, 232, 168, 0) 20%, rgba(255, 232, 168, 0.55) 50%, rgba(255, 232, 168, 0) 80%);
-  background-size: 220% 100%;
+  inset: 18% 12%;
+  background: radial-gradient(circle at 50% 50%, rgba(255, 236, 178, 0.42) 0%, rgba(255, 214, 128, 0.14) 45%, rgba(255, 214, 128, 0) 72%);
+  filter: blur(14px);
   mix-blend-mode: screen;
-  border-radius: 40%;
-  animation: archGoldSweep 4.4s linear infinite;
+  animation: archGoldSweep 4.2s ease-in-out infinite;
 }
 @keyframes archGoldPulse {
   0%, 100% { opacity: 0.45; transform: scale(0.98); }
   50% { opacity: 0.92; transform: scale(1.04); }
 }
 @keyframes archGoldSweep {
-  0% { background-position: 140% 0; }
-  100% { background-position: -140% 0; }
+  0%, 100% { transform: translateX(-22%) scale(0.95); opacity: 0.4; }
+  50% { transform: translateX(22%) scale(1.08); opacity: 0.95; }
 }
 
 /* Arch close-up brush-script title mark inside caption */
@@ -1134,4 +1134,10 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
   height: auto;
   margin: 0 0 8px;
   filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 16px rgba(221, 192, 145, 0.35));
+}
+
+@media (max-width: 760px) {
+  #stage[data-scene="arch-cross"] #caption {
+    bottom: max(76px, env(safe-area-inset-bottom, 0px) + 68px);
+  }
 }
