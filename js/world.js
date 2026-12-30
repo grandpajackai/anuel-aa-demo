@@ -83,6 +83,7 @@
   function isMobile() {
     return window.innerWidth <= 760;
   }
+  function isPortrait() { return window.innerHeight > window.innerWidth; }
 
   function layoutFrame() {
     const vw = window.innerWidth;
