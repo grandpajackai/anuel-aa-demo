@@ -812,3 +812,14 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
   margin-bottom: 96px;
   margin-left: -150px;
 }
+
+/* Mobile portrait: keep the lower-left copy off the garments, the mic, and the figure in the arch */
+@media (max-width: 760px) {
+  #stage[data-scene="la-boutique"] #caption,
+  #stage[data-scene="arch-cross"] #caption,
+  #stage[data-scene="el-estudio"] #caption {
+    top: 74px;
+    bottom: auto;
+  }
+  #stage[data-scene="el-estudio"] #caption .note { display: none; }
+}
