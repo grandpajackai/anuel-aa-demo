@@ -807,7 +807,8 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
   #caption.is-estudio { left: 15vw; }
 }
 
-/* Mic hover label sits above the capsule instead of across the grille */
+/* Mic hover label sits above the capsule, shifted left onto the wood so it clears the grille and Anuel's face */
 .hotspot .spot-label.is-lifted {
-  margin-bottom: 78px;
+  margin-bottom: 96px;
+  margin-left: -150px;
 }
