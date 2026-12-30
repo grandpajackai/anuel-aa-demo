@@ -185,11 +185,20 @@
     capNote.textContent = cfg.note || "";
     capLinks.innerHTML = "";
     (cfg.links || []).forEach((lnk) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.textContent = lnk.label;
-      btn.addEventListener("click", lnk.onClick);
-      capLinks.appendChild(btn);
+      if (lnk.href) {
+        const a = document.createElement("a");
+        a.href = lnk.href;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = lnk.label;
+        capLinks.appendChild(a);
+      } else {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = lnk.label;
+        btn.addEventListener("click", lnk.onClick);
+        capLinks.appendChild(btn);
+      }
     });
     requestAnimationFrame(() => capEl.classList.add("is-shown"));
   }
@@ -384,6 +393,10 @@
       note: item.note,
       links: [
         {
+          label: item.shopLabel || "Shop Official RHLM2 Merch ↗",
+          href: item.shopUrl || "https://music.amazon.com/merch/artists/B00XV6QBPI"
+        },
+        {
           label: "Return to rail",
           onClick: () => {
             if (state.wardrobe) state.wardrobe.closeInspect();
@@ -399,7 +412,10 @@
     setCaption({
       eyebrow: "Era II · Real Hasta la Muerte Boutique",
       title: "Real Hasta la Muerte Boutique",
-      note: "The 2018 hoodie reborn as a luxury house. Slide horizontally to glide through the rail, or pull down on any garment to inspect and turn it."
+      note: "The 2018 hoodie reborn as a luxury house. Slide horizontally to glide through the rail, or pull down on any garment to inspect and shop.",
+      links: [
+        { label: "Shop Official RHLM2 Merch Store ↗", href: "https://music.amazon.com/merch/artists/B00XV6QBPI" }
+      ]
     });
   }
 
@@ -635,7 +651,7 @@
       backBtn.textContent = "← Courtyard";
       backBtn.onclick = () => go("era-2", { fromBack: true });
       plate.src = "assets/plates/studio-plaques-47.jpg";
-      swapVideo(null);
+      swapVideo("assets/video/studio-living-loop.mp4", { loop: true, poster: plate.src });
       playTrack(DATA.audio.era2Studio.url, { volume: 0.44 });
 
       DATA.studioEchoes.forEach((echo) => {
@@ -675,42 +691,45 @@
       backBtn.textContent = "← Courtyard";
       backBtn.onclick = () => go("era-2", { fromBack: true });
       plate.src = "assets/plates/rhlm2-sessions.jpg";
-      swapVideo(null);
+      swapVideo("assets/video/sessions-living-loop.mp4", { loop: true, poster: plate.src });
       playTrack(DATA.audio.era2Primary.url, { volume: 0.38 });
+
+      function focusSession(station) {
+        centerPlateX(station.headX);
+        if (station.trackKey && DATA.audio[station.trackKey]) {
+          playTrack(DATA.audio[station.trackKey].url, { volume: 0.42, fadeMs: 900 });
+        }
+        const trackLinks = (station.tracks || []).map((t) => ({ label: t.label, href: t.href }));
+        trackLinks.push({ label: "← Back to Courtyard", onClick: () => go("era-2", { fromBack: true }) });
+        setCaption({
+          eyebrow: station.slotLabel,
+          title: station.name,
+          note: station.role + " — " + station.note,
+          links: trackLinks
+        });
+      }
 
       CREW.forEach((station) => {
         addHotspot({
           x: station.hit.x, y: station.hit.y, w: station.hit.w, h: station.hit.h,
           label: station.name,
-          onClick: () => {
-            centerPlateX(station.headX);
-            if (station.trackKey && DATA.audio[station.trackKey]) {
-              playTrack(DATA.audio[station.trackKey].url, { volume: 0.42, fadeMs: 900 });
-            }
-            setCaption({
-              eyebrow: station.slotLabel,
-              title: station.name,
-              note: station.role + " — " + station.note,
-              links: [
-                { label: "← Back to Courtyard", onClick: () => go("era-2", { fromBack: true }) }
-              ]
-            });
-          }
+          onClick: () => focusSession(station)
         });
       });
 
       setCaption({
         eyebrow: "Era II · Real Hasta La Muerte II · 23 Tracks",
         title: "RHLM II · The Sessions",
-        note: "Inside the listening room for his No. 1 album — featuring Ovy On The Drums, Blessd, Wisin, Fuerza Regida, De La Rose, ROA, Haze, Chris Jedi, Chencho Corleone, and Ñengo Flow. Tap any station.",
+        note: "Inside the live listening room for his No. 1 album — tap any musician or station below to stream their verified RHLM II tracks.",
         links: [
-          { label: "Production Decks", onClick: () => { centerPlateX(CREW[0].headX); setCaption({ eyebrow: CREW[0].slotLabel, title: CREW[0].name, note: CREW[0].role + " — " + CREW[0].note }); } },
-          { label: "Guitars & Synths", onClick: () => { centerPlateX(CREW[1].headX); setCaption({ eyebrow: CREW[1].slotLabel, title: CREW[1].name, note: CREW[1].role + " — " + CREW[1].note }); } },
-          { label: "Blessd & Wisin", onClick: () => { centerPlateX(CREW[2].headX); setCaption({ eyebrow: CREW[2].slotLabel, title: CREW[2].name, note: CREW[2].role + " — " + CREW[2].note }); } },
-          { label: "Island Royalty", onClick: () => { centerPlateX(CREW[3].headX); setCaption({ eyebrow: CREW[3].slotLabel, title: CREW[3].name, note: CREW[3].role + " — " + CREW[3].note }); } }
+          { label: "Production Decks", onClick: () => focusSession(CREW[0]) },
+          { label: "Guitars & Synths", onClick: () => focusSession(CREW[1]) },
+          { label: "Blessd & Wisin", onClick: () => focusSession(CREW[2]) },
+          { label: "Island Royalty", onClick: () => focusSession(CREW[3]) },
+          { label: "Stream Full Album ↗", href: "https://open.spotify.com/album/4Gqg391dMB9BA7pPW331Ag" }
         ]
       });
-      showHint("rhlm2-sessions", "Tap any studio station to inspect verified RHLM II collaborators");
+      showHint("rhlm2-sessions", "Tap any active studio station to stream their RHLM II tracks");
       return;
     }
 
@@ -963,34 +982,78 @@
   });
 
   function setCrateDefaultCaption() {
+    const albumLinks = DATA.albums.map((alb, idx) => ({
+      label: alb.shortTitle || alb.title,
+      onClick: () => {
+        if (!state.crate) return;
+        const lifted = state.crate.liftAlbumByIndex(idx);
+        if (lifted) onAlbumLifted(lifted);
+      }
+    }));
     setCaption({
       era1: true,
-      eyebrow: "Era I · La Tienda de Discos · 2018",
-      title: "Release Day Crate",
-      note: "Pull a record up from the crate to hold the catalog in your hands, or swipe sideways to browse from 2018 through Real Hasta La Muerte II."
+      eyebrow: "Discografía · 2018 → 2026 · 6 Studio Albums",
+      title: "La Tienda de Discos",
+      note: "Tap any record in the crate or pick an album below to lift it, hear a preview, and stream on Spotify or Apple Music.",
+      links: albumLinks
     });
   }
 
   function onAlbumLifted(alb) {
     stage.classList.add("is-inspecting");
     if (alb.preview) playTrack(alb.preview, { volume: 0.48, fadeMs: 500 });
+    const links = [];
+    if (alb.spotify) links.push({ label: "Spotify ↗", href: alb.spotify });
+    if (alb.apple) links.push({ label: "Apple Music ↗", href: alb.apple });
+    links.push({
+      label: "← Prev Album",
+      onClick: () => {
+        if (!state.crate) return;
+        const next = state.crate.stepAlbum(-1);
+        if (next) onAlbumLifted(next);
+      }
+    });
+    links.push({
+      label: "Next Album →",
+      onClick: () => {
+        if (!state.crate) return;
+        const next = state.crate.stepAlbum(1);
+        if (next) onAlbumLifted(next);
+      }
+    });
+    links.push({
+      label: "Return to crate",
+      onClick: () => {
+        if (state.crate) state.crate.returnLifted();
+        stage.classList.remove("is-inspecting");
+        setCrateDefaultCaption();
+      }
+    });
     setCaption({
       era1: alb.id === "rhlm-2018",
       eyebrow: alb.eyebrow,
       title: alb.title,
       note: alb.note,
-      links: [
-        {
-          label: "Return to crate",
-          onClick: () => {
-            if (state.crate) state.crate.returnLifted();
-            stage.classList.remove("is-inspecting");
-            setCrateDefaultCaption();
-          }
-        }
-      ]
+      links
     });
   }
+
+  window.addEventListener("keydown", (e) => {
+    if (state.scene !== "la-tienda" || !state.crate) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      const next = state.crate.stepAlbum(1);
+      if (next) onAlbumLifted(next);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      const next = state.crate.stepAlbum(-1);
+      if (next) onAlbumLifted(next);
+    } else if (e.key === "Escape" && state.crate.lifted) {
+      state.crate.returnLifted();
+      stage.classList.remove("is-inspecting");
+      setCrateDefaultCaption();
+    }
+  });
 
   function finishPointer(e) {
     if (!drag) return;

@@ -48,7 +48,7 @@
   }
 
   function frontQuad(layerW, layerH, mobile) {
-    const size = Math.min(layerW * (mobile ? 0.52 : 0.28), layerH * 0.52, 340);
+    const size = Math.min(layerW * (mobile ? 0.60 : 0.33), layerH * 0.58, 400);
     const x = (layerW - size) / 2;
     const y = layerH * 0.12;
     return [
@@ -91,7 +91,8 @@
     this.wellPoly = (opts && opts.well) || [];
     this.albums = (opts && opts.albums) || [];
     this.plateSrc = (opts && opts.plateSrc) || "";
-    this.offset = 0;
+    // Place index 0 (Real Hasta La Muerte II) in the frontmost slot by default
+    this.offset = (this.albums.length - ((this.visible - 1) % Math.max(1, this.albums.length))) % Math.max(1, this.albums.length);
     this.lifted = null;
 
     this.root = document.createElement("div");
@@ -226,6 +227,32 @@
     const n = this.albums.length;
     this.offset = (this.offset + dir + n * 4) % n;
     this.renderSlots();
+  };
+
+  AnuelCrate.prototype.liftAlbumByIndex = function (albumIdx) {
+    if (!this.albums.length) return null;
+    const n = this.albums.length;
+    const target = ((albumIdx % n) + n) % n;
+    let view = this.views.find((v) => this.albums[(this.offset + v.i) % n] === this.albums[target]);
+    if (!view) {
+      // Rotate crate so target sits in the frontmost slot
+      this.offset = (target - (this.visible - 1) + n * 4) % n;
+      this.renderSlots();
+      view = this.views[this.views.length - 1];
+    }
+    if (!view) return null;
+    if (this.lifted && this.lifted !== view) this.lifted.target = 0;
+    view.target = 1;
+    this.lifted = view;
+    return view.album;
+  };
+
+  AnuelCrate.prototype.stepAlbum = function (dir) {
+    if (!this.albums.length) return null;
+    const n = this.albums.length;
+    const curIdx = this.lifted ? this.albums.indexOf(this.lifted.album) : 0;
+    const nextIdx = (curIdx + dir + n) % n;
+    return this.liftAlbumByIndex(nextIdx);
   };
 
   global.AnuelCrate = AnuelCrate;

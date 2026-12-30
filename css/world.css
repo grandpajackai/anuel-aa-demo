@@ -1063,3 +1063,33 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
     gap: 10px 16px;
   }
 }
+
+/* Brand brush AA monogram button (from official type sheet) */
+.monogram-btn {
+  padding: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.9;
+  transition: opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease;
+}
+.monogram-btn img {
+  display: block;
+  width: 54px;
+  height: auto;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.92)) drop-shadow(0 0 12px rgba(221, 192, 145, 0.28));
+  pointer-events: none;
+}
+.monogram-btn:hover,
+.monogram-btn:focus-visible {
+  opacity: 1;
+  transform: scale(1.09);
+  outline: none;
+}
+.monogram-btn:hover img,
+.monogram-btn:focus-visible img {
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 18px rgba(221, 192, 145, 0.72));
+}
+@media (max-width: 680px) {
+  .monogram-btn img { width: 44px; }
+}
