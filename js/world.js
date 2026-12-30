@@ -36,6 +36,13 @@
   const skipArchBtn = document.getElementById("skip-arch-btn");
   const skipHubBtn = document.getElementById("skip-hub-btn");
   const phoneBridge = document.getElementById("phone-bridge");
+  const goldVeil = document.getElementById("gold-veil");
+  const isTouchDevice = () =>
+    (window.matchMedia && window.matchMedia("(hover: none), (pointer: coarse)").matches) ||
+    (typeof navigator !== "undefined" && navigator.maxTouchPoints > 0);
+  if (isTouchDevice()) {
+    document.documentElement.classList.add("is-touch");
+  }
 
   const endCardUI = document.getElementById("end-card-ui");
   const playRhlm2Btn = document.getElementById("play-rhlm2-btn");
@@ -393,30 +400,49 @@
         b.style.left = lx.toFixed(2) + "%";
         b.style.top = ly.toFixed(2) + "%";
       }
-      if (!cfg.signed) {
-        // Rooms whose doorways carry their own lit signage pass signed:true —
-        // the dot alone marks them, no label repeating the sign.
-        const l = document.createElement("span");
-        l.className = "spot-label";
-        l.textContent = cfg.label;
-        btn.appendChild(l);
-        if (cfg.labelAbove) l.classList.add("is-above");
-        if (cfg.labelLift) l.classList.add("is-lifted");
-        if (cfg.labelPlaque) l.classList.add("is-plaque");
-        if (cfg.labelAlign === "end") l.classList.add("is-end");
-        if (cfg.bx != null) {
-          l.style.left = (((cfg.bx - cfg.x) / cfg.w) * 100).toFixed(2) + "%";
-          const ly = ((cfg.by - cfg.y) / cfg.h) * 100;
-          if (cfg.labelAbove) l.style.bottom = "calc(" + (100 - ly).toFixed(2) + "% + 14px)";
-          else l.style.top = "calc(" + ly.toFixed(2) + "% + 14px)";
-        }
-      } else {
-        btn.classList.add("is-signed");
+      const l = document.createElement("span");
+      l.className = "spot-label" + (cfg.signed ? " is-signed-label" : "");
+      l.textContent = cfg.label;
+      btn.appendChild(l);
+      if (cfg.signed) btn.classList.add("is-signed");
+      if (cfg.labelAbove) l.classList.add("is-above");
+      if (cfg.labelLift) l.classList.add("is-lifted");
+      if (cfg.labelPlaque) l.classList.add("is-plaque");
+      if (cfg.labelAlign === "end") l.classList.add("is-end");
+      if (cfg.bx != null) {
+        l.style.left = (((cfg.bx - cfg.x) / cfg.w) * 100).toFixed(2) + "%";
+        const ly = ((cfg.by - cfg.y) / cfg.h) * 100;
+        if (cfg.labelAbove) l.style.bottom = "calc(" + (100 - ly).toFixed(2) + "% + 14px)";
+        else l.style.top = "calc(" + ly.toFixed(2) + "% + 14px)";
       }
     }
-    btn.addEventListener("click", (e) => {
-      e.stopPropagation();
+    let lastFiredAt = 0;
+    let tapStart = null;
+    const fireHotspot = (e) => {
+      const now = performance.now();
+      if (now - lastFiredAt < 420) return;
+      lastFiredAt = now;
+      if (e) e.stopPropagation();
       cfg.onClick();
+    };
+    btn.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "touch" || e.pointerType === "pen") {
+        tapStart = { x: e.clientX, y: e.clientY, t: performance.now() };
+      }
+    }, { passive: true });
+    btn.addEventListener("pointerup", (e) => {
+      if ((e.pointerType === "touch" || e.pointerType === "pen") && tapStart) {
+        const dist = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
+        tapStart = null;
+        if (dist < 22) {
+          e.preventDefault();
+          fireHotspot(e);
+        }
+      }
+    });
+    btn.addEventListener("pointercancel", () => { tapStart = null; });
+    btn.addEventListener("click", (e) => {
+      fireHotspot(e);
     });
     worldLayer.appendChild(btn);
     return btn;
@@ -630,7 +656,7 @@
             { label: "Walk Through El Arco → 2026", onClick: () => walkToArch() }
           ]
         });
-        showHint("la-calle", isMobile() ? "Swipe to look around · Tap La Tienda de Discos or El Arco" : "Click La Tienda de Discos or El Arco to walk through into 2026");
+        showHint("la-calle", isTouchDevice() ? "Tap La Tienda de Discos or El Arco · Swipe to look around" : "Click La Tienda de Discos or El Arco to walk through into 2026");
       }
 
       function walkToArch() {
@@ -655,7 +681,19 @@
         const finish = () => {
           if (done || walkToken !== state.navToken) return;
           done = true;
-          go("arch-cross", { fromArchWalk: true });
+          if (goldVeil) {
+            goldVeil.classList.add("is-bloom");
+            setTimeout(() => {
+              if (walkToken !== state.navToken) {
+                goldVeil.classList.remove("is-bloom");
+                return;
+              }
+              go("arch-cross", { fromArchWalk: true });
+              setTimeout(() => goldVeil.classList.remove("is-bloom"), 180);
+            }, 220);
+          } else {
+            go("arch-cross", { fromArchWalk: true });
+          }
         };
         swapVideo("assets/video/street-walk-to-arch.mp4", {
           token: walkToken,
@@ -770,7 +808,7 @@
           { label: "← Back to 2018 Street", onClick: () => go("la-calle", { fromBack: true }) }
         ]
       });
-      showHint("arch-cross", "Click through the golden archway into El Patio de Oro");
+      showHint("arch-cross", isTouchDevice() ? "Tap the golden archway to enter El Patio de Oro" : "Click through the golden archway into El Patio de Oro");
       return;
     }
 
@@ -811,7 +849,7 @@
             { label: "Cybertruck Finale", onClick: () => go("finale") }
           ]
         });
-        showHint("era-2", isMobile() ? "Swipe across courtyard · Tap any doorway or the Cybertruck" : "Enter any storefront, step through El Arco, or tap the Cybertruck");
+        showHint("era-2", isTouchDevice() ? "Tap any glowing doorway or the Cybertruck · Swipe across courtyard" : "Enter any storefront, step through El Arco, or tap the Cybertruck");
       }
 
       if (opts.playArrival && !state.arrivalPlayed) {
@@ -839,27 +877,27 @@
             mobileX: 0.52,
             poster: "assets/plates/finale-cybertruck.jpg",
             plateAfterReveal: "assets/plates/era2-courtyard-cybertruck-full.jpg",
-            maxMs: 3300,
+            maxMs: 4200,
             eyebrow: "El Patio de Oro · Arrival · 2026",
             title: "Anuel Steps Out",
-            note: "Black tailored suit, dark shades, stainless steel at the curb."
+            note: "The Cybertruck stays parked at the curb as Anuel steps out in a tailored black suit."
           },
           {
             src: "assets/video/courtyard-arrival-walkin.mp4",
             mobileX: 0.50,
             poster: "assets/plates/era2-courtyard-cybertruck-full.jpg",
-            plateAfterReveal: "assets/plates/studio-plaques-47.jpg",
+            plateAfterReveal: "assets/plates/era2-courtyard-cybertruck-full.jpg",
             maxMs: 5800,
-            eyebrow: "El Patio de Oro · Entering El Estudio",
-            title: "Walking Into El Estudio",
-            note: "The Cybertruck stays parked at the curb as Anuel walks straight through the El Estudio glass doors."
+            eyebrow: "El Patio de Oro · Arrival · 2026",
+            title: "El Patio de Oro",
+            note: "Anuel heads inside El Estudio while the Cybertruck stays parked at the curb — pick any doorway to explore."
           }
         ];
         function runArrivalShot(idx) {
           if (arrived || token !== state.navToken) return;
           if (idx >= arrivalShots.length) {
             arrived = true;
-            go("el-estudio", { fromArrival: true });
+            showCourtyardHub(true);
             return;
           }
           const shot = arrivalShots[idx];
@@ -1083,24 +1121,32 @@
     }, 2050);
   }
 
-  phoneHandle.addEventListener("pointerdown", (e) => {
-    phoneDrag = { y0: e.clientY, answered: false };
-    phoneHandle.setPointerCapture(e.pointerId);
+  if (isTouchDevice() && phonePrompt) {
+    phonePrompt.textContent = "Tap the phone or drag up to answer";
+  }
+  coldOpenUI.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".cold-open-skip")) return;
+    phoneDrag = { x0: e.clientX, y0: e.clientY, answered: false };
   });
-  phoneHandle.addEventListener("pointermove", (e) => {
+  coldOpenUI.addEventListener("pointermove", (e) => {
     if (!phoneDrag || phoneDrag.answered) return;
     if (e.clientY - phoneDrag.y0 < -22) {
       phoneDrag.answered = true;
       answerPhone();
     }
   });
-  phoneHandle.addEventListener("pointerup", () => {
+  coldOpenUI.addEventListener("pointerup", (e) => {
+    if (e.target.closest(".cold-open-skip")) { phoneDrag = null; return; }
     if (phoneDrag && !phoneDrag.answered) {
-      phoneDrag.answered = true;
-      answerPhone();
+      const dist = Math.hypot(e.clientX - phoneDrag.x0, e.clientY - phoneDrag.y0);
+      if (dist < 28) {
+        phoneDrag.answered = true;
+        answerPhone();
+      }
     }
     phoneDrag = null;
   });
+  coldOpenUI.addEventListener("pointercancel", () => { phoneDrag = null; });
   phoneHandle.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") answerPhone();
   });
@@ -1271,7 +1317,7 @@
     }
 
     if (drag.onHotspot) {
-      if (Math.hypot(dx, dy) > (drag.isTouch ? 12 : 8)) drag.moved = true;
+      if (Math.hypot(dx, dy) > (drag.isTouch ? 18 : 8)) drag.moved = true;
       if (!drag.moved) return;
     }
 
@@ -1361,7 +1407,7 @@
     if (!drag) return;
     const dx = e.clientX - drag.x0;
     const dy = e.clientY - drag.y0;
-    const tapLimit = drag.isTouch ? 12 : 8;
+    const tapLimit = drag.isTouch ? 18 : 8;
     const isTap = Math.hypot(dx, dy) < tapLimit;
 
     if (state.scene === "la-boutique" && state.wardrobe) {
