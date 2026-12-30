@@ -296,6 +296,7 @@
         l.textContent = cfg.label;
         btn.appendChild(l);
         if (cfg.labelAbove) l.classList.add("is-above");
+        if (cfg.labelLift) l.classList.add("is-lifted");
         if (cfg.labelAlign === "end") l.classList.add("is-end");
         if (cfg.bx != null) {
           l.style.left = (((cfg.bx - cfg.x) / cfg.w) * 100).toFixed(2) + "%";
@@ -393,6 +394,7 @@
     clearWorld();
     state.scene = sceneName;
     stage.dataset.scene = sceneName;
+    capEl.classList.toggle("is-estudio", sceneName === "el-estudio");
     state.panX = 0;
     state.panY = 0;
     state.zoom = 1;
@@ -584,6 +586,7 @@
           bx: echo.beacon ? echo.beacon[0] : undefined,
           by: echo.beacon ? echo.beacon[1] : undefined,
           labelAbove: !echo.labelBelow,
+          labelLift: echo.id === "echo-mic",
           onClick: () => {
             setCaption({ eyebrow: echo.eyebrow, title: echo.title, note: echo.note });
           }

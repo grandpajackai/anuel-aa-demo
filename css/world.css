@@ -801,3 +801,13 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
 @media (min-width: 761px) {
   #caption { max-width: min(88vw, 760px); }
 }
+
+/* Studio: a drifting red console LED sits inside the lower-left eyebrow. Shift the copy clear of it. */
+@media (min-width: 761px) {
+  #caption.is-estudio { left: 15vw; }
+}
+
+/* Mic hover label sits above the capsule instead of across the grille */
+.hotspot .spot-label.is-lifted {
+  margin-bottom: 78px;
+}
