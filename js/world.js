@@ -454,7 +454,8 @@
 
     // Always-visible 1-click Courtyard Hub button everywhere except when already in the hub
     if (hubBtn) {
-      hubBtn.hidden = sceneName === "era-2";
+      const backIsHub = ["era-2", "la-boutique", "el-estudio", "rhlm2-sessions", "finale", "end-card"].includes(sceneName);
+      hubBtn.hidden = backIsHub;
     }
 
     if (sceneName === "cold-open") {
