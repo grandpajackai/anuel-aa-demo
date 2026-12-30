@@ -297,6 +297,7 @@
         btn.appendChild(l);
         if (cfg.labelAbove) l.classList.add("is-above");
         if (cfg.labelLift) l.classList.add("is-lifted");
+        if (cfg.labelPlaque) l.classList.add("is-plaque");
         if (cfg.labelAlign === "end") l.classList.add("is-end");
         if (cfg.bx != null) {
           l.style.left = (((cfg.bx - cfg.x) / cfg.w) * 100).toFixed(2) + "%";
@@ -491,7 +492,7 @@
       });
       state.cutsceneTimer = setTimeout(() => {
         if (state.scene === "arch-cross") go("mirror");
-      }, 6800);
+      }, 7900);
       return;
     }
 
@@ -587,6 +588,7 @@
           by: echo.beacon ? echo.beacon[1] : undefined,
           labelAbove: !echo.labelBelow,
           labelLift: echo.id === "echo-mic",
+          labelPlaque: echo.id === "echo-plaque",
           onClick: () => {
             setCaption({ eyebrow: echo.eyebrow, title: echo.title, note: echo.note });
           }
@@ -868,6 +870,7 @@
         if (Math.abs(dx) > Math.abs(dy) * 1.2 && Math.abs(dx) > 36) {
           drag.mode = "done";
           state.crate.browse(dx > 0 ? -1 : 1);
+          stage.classList.remove("is-inspecting");
           setCrateDefaultCaption();
         } else if (dy < -28 && drag.hitCrateSlot >= 0) {
           drag.mode = "done";
@@ -900,6 +903,7 @@
   }
 
   function onAlbumLifted(alb) {
+    stage.classList.add("is-inspecting");
     if (alb.preview) playTrack(alb.preview, { volume: 0.48, fadeMs: 500 });
     setCaption({
       era1: alb.id === "rhlm-2018",
@@ -911,6 +915,7 @@
           label: "Return to crate",
           onClick: () => {
             if (state.crate) state.crate.returnLifted();
+            stage.classList.remove("is-inspecting");
             setCrateDefaultCaption();
           }
         }
@@ -949,6 +954,7 @@
         if (alb) onAlbumLifted(alb);
       } else if (state.crate.lifted) {
         state.crate.returnLifted();
+        stage.classList.remove("is-inspecting");
         setCrateDefaultCaption();
       }
     }
@@ -984,6 +990,7 @@
       if (Math.abs(delta) > 22 && !stage._crateWheelLock) {
         stage._crateWheelLock = true;
         state.crate.browse(delta > 0 ? 1 : -1);
+        stage.classList.remove("is-inspecting");
         setCrateDefaultCaption();
         setTimeout(() => { stage._crateWheelLock = false; }, 320);
       }

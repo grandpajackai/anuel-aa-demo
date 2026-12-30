@@ -823,3 +823,66 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
   }
   #stage[data-scene="el-estudio"] #caption .note { display: none; }
 }
+
+/* Plaque hover label: readable on walnut, still unboxed editorial type */
+.hotspot .spot-label.is-plaque {
+  color: #fff8ee;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 1), 0 0 6px rgba(0, 0, 0, 0.95), 0 2px 14px rgba(0, 0, 0, 0.9);
+  padding: 5px 12px 6px;
+  background: radial-gradient(ellipse at center, rgba(6, 3, 2, 0.82) 0%, rgba(6, 3, 2, 0.62) 52%, rgba(6, 3, 2, 0) 78%);
+}
+
+/* Courtyard dots: soft pulse ring so they read on gold, still minimal */
+#stage[data-scene="era-2"] .hotspot .beacon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 244, 214, 0.98);
+  box-shadow: 0 0 0 1px rgba(20, 10, 4, 0.55), 0 0 10px rgba(255, 226, 160, 0.9);
+  animation: courtPulse 2.6s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes courtPulse {
+  0% { transform: scale(0.72); opacity: 0.95; }
+  55% { transform: scale(1.35); opacity: 0.55; }
+  78% { transform: scale(1.6); opacity: 0; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stage[data-scene="era-2"] .hotspot .beacon::after { animation: none; opacity: 0.7; }
+}
+
+/* Desktop boutique: drop the copy so the title clears the leftmost hoodie hem */
+@media (min-width: 761px) {
+  #stage[data-scene="la-boutique"] #caption {
+    bottom: max(3.2%, 28px);
+  }
+}
+
+/* Mobile record shop + La Mesa */
+@media (max-width: 760px) {
+  #stage[data-scene="la-tienda"] #caption {
+    bottom: 250px;
+  }
+  #stage[data-scene="la-tienda"].is-inspecting #caption {
+    bottom: 236px;
+  }
+  #stage[data-scene="la-tienda"] #hint {
+    top: 58px;
+    bottom: auto;
+  }
+  #stage[data-scene="la-tienda"].is-inspecting #hint {
+    opacity: 0;
+  }
+  #stage[data-scene="la-mesa"] #caption {
+    bottom: 168px;
+  }
+
+}
