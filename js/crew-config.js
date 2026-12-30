@@ -8,7 +8,7 @@ window.EL_ARCO_CREW = [
     slotLabel: "RHLM II · Production Decks",
     name: "Ovy On The Drums · Haze · Mambo Kingz & DJ Luian",
     role: "“Neblina” (Tr. 3) · “Amanece” (Tr. 19) · “Más Rica Que Ayer” (Tr. 20)",
-    note: "The beatmakers behind the album's signature sonic backbone — from the atmospheric trap of 'Neblina' to the 13× Platinum anthem 'Amanece'.",
+    note: "The beatmakers behind the album's signature sonic backbone — from the atmospheric trap of 'Neblina' to the certified anthem AMANECE · 47× PLATINUM (RIAA Latin, Dec 5, 2025).",
     headX: 0.14,
     hit: { x: 0.01, y: 0.16, w: 0.23, h: 0.72 },
     trackKey: "era2Primary"

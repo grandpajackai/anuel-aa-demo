@@ -209,9 +209,9 @@ window.EL_ARCO_DATA = {
     },
     {
       id: "plaque-amanece",
-      eyebrow: "RIAA Certified Single · Track 19 on RHLM II",
-      title: "“Amanece” (with Haze) — 13× Platinum (Latin)",
-      note: "Thirteen-times RIAA Platinum (Latin) — joined by RIAA Diamond (Latin) 'Medusa' and five 2019 Latin American Music Award wins including Artist of the Year.",
+      eyebrow: "RIAA Latin · Certified Dec 5, 2025",
+      title: "AMANECE · 47× PLATINUM",
+      note: "With Haze. RIAA Latin 47× Platinum, certified Dec 5, 2025 (2,820,000 units) — joined by RIAA Diamond (Latin) 'Medusa' and five 2019 Latin American Music Award wins including Artist of the Year.",
       hit: { x: 0.11, y: 0.34, w: 0.155, h: 0.30 },
       beacon: [0.188, 0.59],
       labelBelow: true,

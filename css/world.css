@@ -1047,3 +1047,19 @@ canvas.shop-wardrobe-inspect[hidden] { display: none !important; }
     margin-bottom: 42px;
   }
 }
+
+/* Mobile courtyard: keep the editorial caption above the storefront and the Cybertruck. */
+@media (max-width: 760px) {
+  #stage[data-scene="era-2"] #caption {
+    top: 76px;
+    bottom: auto;
+  }
+  #stage[data-scene="era-2"] #caption .note { display: none; }
+  #stage[data-scene="era-2"] #caption .eyebrow {
+    letter-spacing: 0.16em;
+  }
+  #stage[data-scene="era-2"] #caption .links {
+    margin-top: 10px;
+    gap: 10px 16px;
+  }
+}

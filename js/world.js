@@ -76,7 +76,7 @@
   function layoutFrame() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const aspect = 16 / 9;
+    const aspect = state.scene === "era-2" ? 4 / 3 : 16 / 9;
     let fw, fh;
     if (vw / vh >= aspect) {
       fw = vw;
@@ -89,6 +89,10 @@
     frame.style.width = Math.round(fw) + "px";
     frame.style.height = Math.round(fh) + "px";
     state.maxPanX = Math.max(0, (fw - vw) / 2);
+    if (state.scene === "era-2") {
+      // Favor the lower street on landscape screens, leaving room beneath the storefronts for captions.
+      state.panY = fh > vh ? -Math.min((fh - vh) / 2, fh * 0.04) : 0;
+    }
     state.panX = Math.max(-state.maxPanX, Math.min(state.maxPanX, state.panX));
     applyTransform();
     if (state.wardrobe) state.wardrobe.resize();
@@ -108,7 +112,10 @@
     applyTransform();
   }
 
-  window.addEventListener("resize", layoutFrame);
+  window.addEventListener("resize", () => {
+    layoutFrame();
+    if (state.scene === "era-2") centerPlateX(isMobile() ? 0.163 : 0.5);
+  });
 
   /* -------------------- Era Audio Crossfader -------------------- */
   function fadeAudio(audio, targetVol, ms, onDone) {
@@ -446,6 +453,13 @@
     state.panX = 0;
     state.panY = 0;
     state.zoom = 1;
+    if ((prev === "era-2") !== (sceneName === "era-2")) {
+      // Match the frame to the incoming plate so the whole courtyard stays visible.
+      frame.style.transition = "none";
+      layoutFrame();
+      void frame.offsetWidth;
+      requestAnimationFrame(() => { frame.style.transition = ""; });
+    }
     applyTransform();
 
     coldOpenUI.classList.toggle("is-hidden", sceneName !== "cold-open");
@@ -562,15 +576,19 @@
       backBtn.textContent = "← El Arco";
       backBtn.onclick = () => go("arch-cross", { fromBack: true });
       // Parked photoreal Cybertruck courtyard still — zero looping car
-      plate.src = "assets/plates/era2-courtyard-cybertruck.jpg";
+      plate.src = "assets/plates/era2-courtyard-cybertruck-full.jpg";
       swapVideo(null);
       playTrack(DATA.audio.era2Primary.url, { volume: 0.42 });
 
-      addHotspot({ x: 0.02, y: 0.14, w: 0.23, h: 0.60, label: "Real Hasta la Muerte Boutique", signed: true, onClick: () => go("la-boutique") });
-      addHotspot({ x: 0.33, y: 0.21, w: 0.16, h: 0.50, label: "El Estudio", signed: true, onClick: () => go("el-estudio") });
-      addHotspot({ x: 0.54, y: 0.26, w: 0.17, h: 0.42, label: "RHLM II · Sessions", signed: true, onClick: () => go("rhlm2-sessions") });
-      addHotspot({ x: 0.75, y: 0.06, w: 0.17, h: 0.44, label: "El Arco · 2018 → 2026", bx: 0.825, by: 0.34, onClick: () => go("arch-cross") });
-      addHotspot({ x: 0.61, y: 0.50, w: 0.36, h: 0.34, label: "Tesla Cybertruck · Finale", bx: 0.88, by: 0.62, labelAlign: "end", onClick: () => go("finale") });
+      // Frame the whole boutique sign and the parked Cybertruck between the safe edges.
+      layoutFrame();
+      centerPlateX(isMobile() ? 0.163 : 0.5);
+
+      addHotspot({ x: 0.06, y: 0.31, w: 0.21, h: 0.40, label: "Real Hasta la Muerte Boutique", signed: true, onClick: () => go("la-boutique") });
+      addHotspot({ x: 0.350, y: 0.36, w: 0.13, h: 0.34, label: "El Estudio", signed: true, onClick: () => go("el-estudio") });
+      addHotspot({ x: 0.535, y: 0.39, w: 0.16, h: 0.275, label: "RHLM II · Sessions", bx: 0.60, by: 0.48, signed: true, onClick: () => go("rhlm2-sessions") });
+      addHotspot({ x: 0.75, y: 0.23, w: 0.15, h: 0.32, label: "El Arco · 2018 → 2026", bx: 0.825, by: 0.40, onClick: () => go("arch-cross") });
+      addHotspot({ x: 0.585, y: 0.55, w: 0.335, h: 0.205, label: "Tesla Cybertruck · Finale", bx: 0.88, by: 0.62, labelAlign: "end", onClick: () => go("finale") });
 
       setCaption({
         eyebrow: "Era II · Real Hasta La Muerte II · 2026",
@@ -616,7 +634,7 @@
       backBtn.hidden = false;
       backBtn.textContent = "← Courtyard";
       backBtn.onclick = () => go("era-2", { fromBack: true });
-      plate.src = "assets/plates/studio-plaques.jpg";
+      plate.src = "assets/plates/studio-plaques-47.jpg";
       swapVideo(null);
       playTrack(DATA.audio.era2Studio.url, { volume: 0.44 });
 
@@ -630,6 +648,7 @@
           labelLift: echo.id === "echo-mic",
           labelPlaque: !!echo.isPlaque,
           onClick: () => {
+            if (isMobile() && echo.isPlaque) centerPlateX(echo.hit.x + echo.hit.w / 2);
             setCaption({
               eyebrow: echo.eyebrow,
               title: echo.title,
@@ -935,9 +954,10 @@
       if (!drag.moved) return;
     }
 
-    // Standard scene horizontal pan (especially smooth on mobile portrait & El Mural)
+    // Standard scene horizontal pan (especially smooth on mobile portrait courtyard)
     if (state.maxPanX > 4) {
-      state.panX = Math.max(-state.maxPanX, Math.min(state.maxPanX, drag.pan0 + dx));
+      const gain = state.scene === "era-2" && isMobile() ? 1.35 : 1;
+      state.panX = Math.max(-state.maxPanX, Math.min(state.maxPanX, drag.pan0 + dx * gain));
       applyTransform();
     }
   });
