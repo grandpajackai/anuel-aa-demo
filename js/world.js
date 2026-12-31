@@ -382,6 +382,8 @@
     clearTimeout(hintEl._t);
   }
 
+  let touchTapAt = null;
+
   function addHotspot(cfg) {
     const btn = document.createElement("button");
     btn.type = "button";
@@ -432,13 +434,13 @@
       }
     }, { passive: true });
     btn.addEventListener("pointerup", (e) => {
+      // Touch taps are handled by the click that follows. Acting here navigated
+      // before the compatibility click, which then landed on whatever the new
+      // room had under the finger (wrong item, or Back -> La Llamada intro card).
       if ((e.pointerType === "touch" || e.pointerType === "pen") && tapStart) {
         const dist = Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y);
         tapStart = null;
-        if (dist < 22) {
-          e.preventDefault();
-          fireHotspot(e);
-        }
+        if (dist < 22) touchTapAt = { x: e.clientX, y: e.clientY, t: performance.now(), btn };
       }
     });
     btn.addEventListener("pointercancel", () => { tapStart = null; });
@@ -1458,6 +1460,18 @@
   }, true);
 
   window.addEventListener("pointerup", finishPointer);
+  // Fallback for touch browsers that suppress the click after a tap on a hotspot.
+  window.addEventListener("pointerup", (e) => {
+    if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+    const tap = touchTapAt;
+    if (!tap) return;
+    setTimeout(() => {
+      if (touchTapAt !== tap) return;
+      touchTapAt = null;
+      if (tap.btn.isConnected) tap.btn.click();
+    }, 360);
+  });
+  document.addEventListener("click", () => { touchTapAt = null; }, true);
   window.addEventListener("pointercancel", finishPointer);
 
   // Trackpad two-finger horizontal scroll / mouse wheel glide on Boutique Rack & Crate!
