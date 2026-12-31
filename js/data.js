@@ -142,8 +142,8 @@ window.EL_ARCO_DATA = {
 
   /* Measured directly from assets/plates/era2-boutique-rail.jpg */
   boutiqueRail: [
-    [0.295, 0.432],
-    [0.755, 0.432]
+    [0.208, 0.429],
+    [0.771, 0.429]
   ],
 
   merch: [

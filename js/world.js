@@ -478,7 +478,8 @@
       card.addEventListener("click", () => {
         closeDrawer();
         if (state.wardrobe) {
-          const item = state.wardrobe.inspect(idx);
+          state.wardrobe.inspect(idx);
+          const item = DATA.merch[idx];
           if (item) showGarmentCaption(item);
           stage.classList.add("is-inspecting");
         }
@@ -505,19 +506,27 @@
       note: item.note,
       links: [
         {
-          label: item.shopLabel || "Shop Official RHLM2 Merch ↗",
+          label: "Shop",
           href: item.shopUrl || "https://music.amazon.com/merch/artists/B00XV6QBPI"
         },
         {
-          label: "Return to rail",
+          label: "Return to rack",
           onClick: () => {
-            if (state.wardrobe) state.wardrobe.closeInspect();
+            if (state.wardrobe) state.wardrobe.returnToRack();
             stage.classList.remove("is-inspecting");
             setBoutiqueDefaultCaption();
           }
         }
       ]
     });
+  }
+
+  function inspectGarment(index) {
+    if (!state.wardrobe) return;
+    state.wardrobe.inspect(index);
+    const item = DATA.merch[index];
+    if (item) showGarmentCaption(item);
+    stage.classList.add("is-inspecting");
   }
 
   function setBoutiqueDefaultCaption() {
@@ -951,9 +960,10 @@
       const w = new window.AnuelWardrobe();
       w.mount(wardrobeCanvas, wardrobeInspect, {
         marker: hookMarker,
-        mobile: isMobile(),
+        mobile: isMobile() || isPortrait(),
         rail: DATA.boutiqueRail
       });
+      w.setRail(DATA.boutiqueRail);
       state.wardrobe = w;
       loadMerchImages().then((loaded) => {
         if (token === state.navToken && state.wardrobe === w) w.load(loaded);
@@ -1229,10 +1239,15 @@
     };
 
     if (state.scene === "la-boutique" && state.wardrobe) {
-      if (state.wardrobe.inspecting != null) {
-        drag.mode = "inspect-twist";
-      } else {
-        drag.hitGarment = state.wardrobe.hitTest(px, py);
+      // Benny rack mechanics: garment drag, empty-rack drag while inspecting, otherwise look/pan.
+      const index = state.wardrobe.pick(px, py);
+      drag.lx = e.clientX;
+      if (index >= 0) {
+        drag.hitGarment = index;
+        drag.mode = state.wardrobe.inspecting === index ? "twist" : "pending";
+        drag.slot0 = state.wardrobe.items[index].slot;
+      } else if (state.wardrobe.inspecting != null) {
+        drag.mode = "garment-empty";
       }
     } else if (state.scene === "la-tienda" && state.crate) {
       const sleeve = e.target.closest(".shop-sleeve");
@@ -1254,52 +1269,45 @@
     drag.lastX = e.clientX;
     drag.lastT = now;
 
-    // Boutique gestures (strictly separated by direction)
+    // Boutique gestures — Benny's rack mechanics, strictly separated by direction
     if (state.scene === "la-boutique" && state.wardrobe) {
-      const rect = frame.getBoundingClientRect();
-      if (drag.mode === "inspect-twist") {
-        if (dy < -48) {
-          state.wardrobe.closeInspect();
-          stage.classList.remove("is-inspecting");
-          setBoutiqueDefaultCaption();
-          drag.mode = "done";
-        } else {
-          state.wardrobe.setTwist((dx / Math.max(160, rect.width * 0.25)) * 0.64);
-        }
-        return;
-      }
-      if (!drag.mode && Math.hypot(dx, dy) >= 12) {
-        if (Math.abs(dx) > Math.abs(dy) * 1.15) {
-          if (drag.hitGarment >= 0) {
-            drag.mode = "rack-slide";
-            state.wardrobe.startSlide(drag.hitGarment);
-          } else {
-            drag.mode = "rack-wave";
-          }
-        } else if (dy >= 16 && drag.hitGarment >= 0) {
-          drag.mode = "done";
-          const item = state.wardrobe.inspect(drag.hitGarment);
-          if (item) showGarmentCaption(item);
-          stage.classList.add("is-inspecting");
-        }
-      }
-      if (drag.mode === "rack-slide") {
-        const normX = (e.clientX - rect.left) / Math.max(1, rect.width);
-        const railSpan = Math.max(0.1, (DATA.boutiqueRail[1][0] - DATA.boutiqueRail[0][0]) * rect.width);
-        state.wardrobe.moveSlide(drag.hitGarment, normX, drag.velX / railSpan);
-        return;
-      }
-      if (drag.mode === "rack-wave") {
-        if (state.maxPanX > 4 && window.innerWidth <= 760) {
-          // Mobile portrait: empty-rail drag pans the filmed plate so every garment can be reached.
-          // Desktop windows can be slightly narrower than the 16:9 plate too, but there the rail itself should glide.
-          state.panX = Math.max(-state.maxPanX, Math.min(state.maxPanX, drag.pan0 + dx));
-          applyTransform();
+      const w = state.wardrobe;
+      if (drag.hitGarment >= 0 && (drag.mode === "twist" || drag.mode === "pending" || drag.mode === "slide" || drag.mode === "inspect" || drag.mode === "return")) {
+        const adx = Math.abs(dx);
+        const ady = Math.abs(dy);
+        if (drag.mode === "twist") {
+          w.twistBy(e.clientX - drag.lx);
+          drag.lx = e.clientX;
+          if (dy < -28) drag.mode = "return";
           return;
         }
-        const step = (e.clientX - drag.prevX) / Math.max(240, rect.width * 0.6);
-        state.wardrobe.nudgeAll(step);
+        if (drag.mode === "pending") {
+          if (adx >= 15 && adx > ady * 1.2) {
+            drag.mode = "slide";
+            w.beginSlide(drag.hitGarment);
+          } else if (Math.abs(dy) >= 16 && ady > adx) {
+            drag.mode = "inspect";
+            inspectGarment(drag.hitGarment);
+          }
+        }
+        if (drag.mode === "slide") {
+          const rr = w.rackGeometry();
+          const t = drag.slot0 + dx / Math.max(1, frame.clientWidth * (rr.b.x - rr.a.x));
+          w.slideTo(drag.hitGarment, t);
+          return;
+        }
+        if (drag.mode === "inspect" || drag.mode === "return") {
+          if (w.inspecting != null) w.twistBy(e.clientX - drag.lx);
+          drag.lx = e.clientX;
+          return;
+        }
         return;
+      }
+      if (drag.mode === "garment-empty") return;
+      // Empty rail: pan the filmed plate on narrow screens, otherwise glide the rack.
+      if (state.maxPanX > 4 && window.innerWidth <= 760) {
+        state.panX = Math.max(-state.maxPanX, Math.min(state.maxPanX, drag.pan0 + dx));
+        applyTransform();
       }
       return;
     }
@@ -1416,22 +1424,32 @@
     const isTap = Math.hypot(dx, dy) < tapLimit;
 
     if (state.scene === "la-boutique" && state.wardrobe) {
-      if (drag.mode === "rack-slide") {
-        const rect = frame.getBoundingClientRect();
-        const railSpan = Math.max(0.1, (DATA.boutiqueRail[1][0] - DATA.boutiqueRail[0][0]) * rect.width);
-        state.wardrobe.endSlide(drag.hitGarment, drag.velX / railSpan);
-      } else if (drag.mode === "inspect-twist") {
-        if (isTap) {
-          state.wardrobe.closeInspect();
-          stage.classList.remove("is-inspecting");
-          setBoutiqueDefaultCaption();
-        } else {
-          state.wardrobe.setTwist(0);
+      const w = state.wardrobe;
+      const tapSlop = drag.isTouch ? 12 : 7;
+      const dist = Math.hypot(dx, dy);
+      if (drag.hitGarment >= 0) {
+        if (drag.mode === "slide") {
+          w.endSlide(drag.hitGarment);
+        } else if (drag.mode === "pending" && dist < tapSlop) {
+          inspectGarment(drag.hitGarment);
+        } else if (drag.mode === "inspect" || drag.mode === "twist" || drag.mode === "return") {
+          const rect = frame.getBoundingClientRect();
+          const py = e.clientY - rect.top;
+          const g = w.items[drag.hitGarment];
+          const railY = w.railPoint(g ? g.slot : 0.5).y * frame.clientHeight;
+          if (py < railY + 36 && dy < -20) {
+            const t = w.slotAtX((e.clientX - rect.left) / Math.max(1, rect.width));
+            w.placeOnHook(t);
+            stage.classList.remove("is-inspecting");
+            setBoutiqueDefaultCaption();
+          }
+        } else if (drag.mode === "pending" && dy >= 16) {
+          inspectGarment(drag.hitGarment);
         }
-      } else if (isTap && drag.hitGarment >= 0) {
-        const item = state.wardrobe.inspect(drag.hitGarment);
-        if (item) showGarmentCaption(item);
-        stage.classList.add("is-inspecting");
+      } else if (drag.mode === "garment-empty" && dist < tapSlop) {
+        w.returnToRack();
+        stage.classList.remove("is-inspecting");
+        setBoutiqueDefaultCaption();
       }
     } else if (state.scene === "la-tienda" && state.crate && isTap) {
       if (drag.hitCrateSlot >= 0) {
@@ -1480,7 +1498,7 @@
     if (state.scene === "la-boutique" && state.wardrobe && state.wardrobe.inspecting == null) {
       e.preventDefault();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-      state.wardrobe.nudgeAll(-delta * 0.00055);
+      state.wardrobe.scrollRack(delta * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1));
     } else if (state.scene === "la-tienda" && state.crate) {
       e.preventDefault();
       const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;

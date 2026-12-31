@@ -1286,3 +1286,24 @@ html.is-touch .hotspot .spot-label.is-end {
   0% { transform: translate(-50%, -50%) scale(0.65); opacity: 0.85; }
   100% { transform: translate(-50%, -50%) scale(1.65); opacity: 0; }
 }
+
+/* Phone inspect: match Benny — editorial title block lower-left, garment hero clear above it */
+@media (max-width: 760px) {
+  #stage[data-scene="la-boutique"].is-inspecting #caption {
+    top: auto;
+    bottom: max(6%, env(safe-area-inset-bottom, 0px) + 36px);
+  }
+}
+#stage[data-scene="la-boutique"].is-inspecting #hint {
+  opacity: 0;
+}
+@media (max-width: 760px) {
+}
+
+/* Portrait tablets: top hint collided with VIEW ALL. Drop it just under the chrome. */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  #stage[data-scene="la-boutique"] #hint {
+    top: 62px;
+    bottom: auto;
+  }
+}
