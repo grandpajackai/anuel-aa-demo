@@ -1013,7 +1013,7 @@
         const maxH=h*r.vh*.50;
         if(ih>maxH){ih=maxH;iw=ih*aspect;}
       }
-      let ix=w*(r.l+r.vw*(this.mobile?.50:.64));
+      let ix=w*(r.l+r.vw*(this.mobile?.50:.50));
       if(this.mobile && this.canvas){
         const cr=this.canvas.getBoundingClientRect();
         const visL=Math.max(0,-cr.left), visR=Math.min(cr.width, window.innerWidth-cr.left);
