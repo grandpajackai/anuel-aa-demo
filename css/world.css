@@ -1307,3 +1307,34 @@ html.is-touch .hotspot .spot-label.is-end {
     bottom: auto;
   }
 }
+
+/* Pass 62 polish: keep mobile El Estudio & RHLM II Sessions free of pill-over-face / pill-over-caption collisions,
+   clear bottom-right AA monogram from #hint, and add unboxed bottom legibility feather on RHLM II Sessions */
+@media (max-width: 760px) {
+  #stage[data-scene="el-estudio"] .hotspot .spot-label,
+  #stage[data-scene="rhlm2-sessions"] .hotspot .spot-label {
+    display: none !important;
+  }
+  #stage[data-scene="rhlm2-sessions"] #hint {
+    display: none !important;
+  }
+  #hint {
+    left: 6vw;
+    right: 72px;
+    transform: none;
+    max-width: none;
+    text-align: left;
+  }
+}
+
+#stage[data-scene="rhlm2-sessions"]::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40%;
+  background: linear-gradient(to top, rgba(8, 6, 5, 0.84) 0%, rgba(8, 6, 5, 0.42) 55%, transparent 100%);
+  pointer-events: none;
+  z-index: 15;
+}
