@@ -29,6 +29,8 @@
     uniform int u_mode;
     uniform vec2 u_size;
     uniform float u_back;
+    uniform vec2 u_tilt;
+    uniform float u_time;
     out vec4 outColor;
     void main() {
       if (u_mode == 1) {
@@ -72,7 +74,29 @@
       }
       if(c.a<0.025) discard;
       if(u_mode==4){
-        outColor=vec4(0.012,0.008,0.004,c.a*u_opacity*smoothstep(0.19,0.30,v_uv.y));
+        outColor=vec4(0.012,0.008,0.004,c.a*u_opacity);
+        return;
+      }
+      if(u_mode==5){
+        // 3D lit boutique inspect: warm overhead key light, cylindrical torso volume,
+        // grazing rim highlight, dynamic anisotropic cotton sheen, and hem AO.
+        vec2 keyPos = vec2(0.50 + u_tilt.x * 0.22, 0.08 + u_tilt.y * 0.10);
+        float distKey = length((v_uv - keyPos) * vec2(0.85, 1.18));
+        float keyLight = 0.84 + 0.34 * exp(-distKey * distKey * 1.9);
+        float cx = (v_uv.x - 0.5) * 2.0;
+        float drapeWave = sin(v_uv.x * 19.0 + u_tilt.x * 2.8 + u_time * 0.9) * 0.028 * smoothstep(0.18, 0.85, v_uv.y);
+        float cylNormal = sqrt(max(0.08, 1.0 - cx * cx * 0.52));
+        float lightDirX = clamp(cx * (0.18 + u_tilt.x * 0.55), -0.35, 0.35);
+        float edgeDist = abs(cx);
+        float rim = pow(clamp((edgeDist - 0.48) / 0.52, 0.0, 1.0), 2.1) * (1.0 - v_uv.y * 0.45) * 0.24;
+        float specPos = 0.46 + u_tilt.x * 0.36;
+        float spec = exp(-pow((v_uv.x - specPos) * 3.8, 2.0)) * exp(-pow((v_uv.y - 0.30) * 2.9, 2.0)) * 0.12;
+        float hemAO = 1.0 - smoothstep(0.76, 1.0, v_uv.y) * 0.14;
+        vec3 warmKey = vec3(1.04, 0.98, 0.90);
+        vec3 rimTint = vec3(1.08, 0.93, 0.72);
+        vec3 lit = c.rgb * warmKey * (keyLight * (0.88 + 0.18 * cylNormal + drapeWave - lightDirX * 0.18)) * hemAO;
+        lit += rimTint * rim * (0.35 + dot(c.rgb, vec3(0.33))) + vec3(1.0, 0.96, 0.90) * spec;
+        outColor = vec4(clamp(lit, 0.0, 1.0), c.a * u_opacity);
         return;
       }
       float wave=sin(v_uv.x*15.0+v_uv.y*3.0)*sin(v_uv.y*8.0+1.0);
@@ -147,6 +171,11 @@
     this.last = 0;
     this.opacity = 0;
     this.inspecting = null;
+    this._time = 0;
+    this.hoverTiltX = 0;
+    this.hoverTiltY = 0;
+    this.targetTiltX = 0;
+    this.targetTiltY = 0;
     this.sliding = null;
     this.marker = null;
     this.raf = 0;
@@ -157,6 +186,12 @@
   AnuelWardrobe.prototype.mount = function (canvas, inspectCanvas, opts) {
     this.canvas = canvas;
     this.inspectCanvas = inspectCanvas;
+    inspectCanvas.addEventListener("pointermove", (ev) => {
+      if (this.inspecting == null || ev.pointerType === "touch") return;
+      const r = inspectCanvas.getBoundingClientRect();
+      this.targetTiltX = Math.max(-1, Math.min(1, ((ev.clientX - r.left) / Math.max(1, r.width)) * 2 - 1));
+      this.targetTiltY = Math.max(-1, Math.min(1, ((ev.clientY - r.top) / Math.max(1, r.height)) * 2 - 1));
+    });
     this.marker = opts && opts.marker;
     this.mobile = !!(opts && opts.mobile);
     canvas.hidden = false;
@@ -565,21 +600,37 @@
     igl.viewport(0, 0, this.inspectCanvas.width, this.inspectCanvas.height);
     igl.clearColor(0, 0, 0, 0);
     igl.clear(igl.COLOR_BUFFER_BIT);
+    this._time += 0.016;
+    this.hoverTiltX += ((inspecting != null ? this.targetTiltX : 0) - this.hoverTiltX) * 0.08;
+    this.hoverTiltY += ((inspecting != null ? this.targetTiltY : 0) - this.hoverTiltY) * 0.08;
     if (inspecting != null && this.items[inspecting]) {
-      this._drawGarment(igl, this.iprogram, this.items[inspecting], true, false);
+      const ig = this.items[inspecting];
+      const sx = 12 - this.hoverTiltX * 6;
+      const sy = 18 - this.hoverTiltY * 4;
+      this._drawGarment(igl, this.iprogram, ig, true, false, { mode: 4, opacity: 0.14, ox: sx * 1.4, oy: sy * 1.4 });
+      this._drawGarment(igl, this.iprogram, ig, true, false, { mode: 4, opacity: 0.22, ox: sx, oy: sy });
+      this._drawGarment(igl, this.iprogram, ig, true, false, { mode: 4, opacity: 0.16, ox: sx * 0.5, oy: sy * 0.5 });
+      this._drawGarment(igl, this.iprogram, ig, true, false, { mode: 5, opacity: 1, ox: 0, oy: 0 });
     }
     this.canvas.classList.toggle("is-defocused", inspecting != null);
     this.canvas.classList.toggle("is-ready", this.opacity > 0.02);
     this.inspectCanvas.classList.toggle("is-ready", inspecting != null && this.opacity > 0.02);
   };
 
-  AnuelWardrobe.prototype._drawGarment = function (gl, program, g, inspecting, dimRack) {
+  AnuelWardrobe.prototype._drawGarment = function (gl, program, g, inspecting, dimRack, opt) {
     if (!g.image) return;
+    opt = opt || {};
     const lay = this.layoutOf(g, inspecting);
+    if (inspecting) {
+      lay.yaw = (lay.yaw || 0) + this.hoverTiltX * 0.14 + Math.sin(this._time * 1.15) * 0.032;
+    }
+    const ox = opt.ox || 0;
+    const oy = opt.oy || 0;
     const pos = [];
     g.mesh.forEach((p) => {
       const q = this.project(g, p, lay);
-      pos.push(q.x, q.y, q.z);
+      const drape = inspecting ? Math.sin(this._time * 1.3 + p.u * 4.2 + p.v * 2.0) * 1.6 * p.v : 0;
+      pos.push(q.x + ox + drape, q.y + oy + (inspecting ? this.hoverTiltY * 4.0 * p.v : 0), q.z);
     });
     gl.useProgram(program);
     gl.bindBuffer(gl.ARRAY_BUFFER, program._uvBuf);
@@ -591,9 +642,14 @@
     gl.vertexAttribPointer(program._locPos, 3, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, program._ibo);
     gl.uniform2f(gl.getUniformLocation(program, "u_res"), this.canvas.clientWidth, this.canvas.clientHeight);
-    gl.uniform1f(gl.getUniformLocation(program, "u_opacity"), 1);
-    gl.uniform1f(gl.getUniformLocation(program, "u_dark"), dimRack ? 0.50 : 0.84);
+    gl.uniform1f(gl.getUniformLocation(program, "u_opacity"), opt.opacity != null ? opt.opacity : 1);
+    gl.uniform1f(gl.getUniformLocation(program, "u_dark"), dimRack ? 0.48 : 0.88);
     gl.uniform1f(gl.getUniformLocation(program, "u_soft"), dimRack ? 2.4 : 0);
+    gl.uniform1i(gl.getUniformLocation(program, "u_mode"), opt.mode != null ? opt.mode : 0);
+    const tiltLoc = gl.getUniformLocation(program, "u_tilt");
+    if (tiltLoc) gl.uniform2f(tiltLoc, this.hoverTiltX + (g.twist || 0) * 0.8, this.hoverTiltY);
+    const timeLoc = gl.getUniformLocation(program, "u_time");
+    if (timeLoc) gl.uniform1f(timeLoc, this._time);
     const img = g.image;
     gl.uniform2f(gl.getUniformLocation(program, "u_texel"), 1 / (img.naturalWidth || img.width), 1 / (img.naturalHeight || img.height));
     gl.activeTexture(gl.TEXTURE0);
